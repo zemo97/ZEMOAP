@@ -1,0 +1,483 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Filet de sécurité global : refus par défaut sur toute la base
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitives globales ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidHex(c) {
+      return c is string && c.size() == 7 && c.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidOrigin(o) {
+      return o is string && o.size() <= 30 && o in ['Chine', 'Nigeria', 'Local Bénin'];
+    }
+
+    function isValidExitType(t) {
+      return t is string && t.size() <= 30 && t in [
+        'vente_standard',
+        'vente_remise',
+        'vente_gros',
+        'perte_defectueux',
+        'echantillon_cadeau'
+      ];
+    }
+
+    function isValidCashCategory(c) {
+      return c is string && c.size() <= 30 && c in [
+        'achat_marchandise',
+        'cargo_douane',
+        'livraisons',
+        'autres_depenses',
+        'apport_caisse',
+        'remboursement',
+        'autre_entree'
+      ];
+    }
+
+    function isValidActionType(a) {
+      return a is string && a.size() <= 20 && a in ['create', 'update', 'delete', 'transfer'];
+    }
+
+    function isValidCollectionName(c) {
+      return c is string && c.size() <= 30 && c in [
+        'products',
+        'transitOrders',
+        'entries',
+        'exits',
+        'cashFlows',
+        'adSpends'
+      ];
+    }
+
+    function productExists(userId, productId) {
+      return isValidId(productId) && (
+        exists(/databases/$(database)/documents/users/$(userId)/products/$(productId)) ||
+        existsAfter(/databases/$(database)/documents/users/$(userId)/products/$(productId))
+      );
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidStoreProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'storeName', 'ownerName', 'logoDataUrl',
+          'primaryColor', 'secondaryColor', 'chartAccents',
+          'initialCash', 'onboardingCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'storeName', 'ownerName', 'logoDataUrl',
+          'primaryColor', 'secondaryColor', 'chartAccents',
+          'initialCash', 'onboardingCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.logoDataUrl is string && data.logoDataUrl.size() <= 180000
+        && isValidHex(data.primaryColor)
+        && isValidHex(data.secondaryColor)
+        && data.chartAccents is list
+        && data.chartAccents.size() == 4
+        && isValidHex(data.chartAccents[0])
+        && isValidHex(data.chartAccents[1])
+        && isValidHex(data.chartAccents[2])
+        && isValidHex(data.chartAccents[3])
+        && data.initialCash is number && data.initialCash >= 0 && data.initialCash <= 10000000000
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'reference', 'name', 'category', 'origin',
+          'initialStock', 'initialUnitCost', 'alertThreshold',
+          'standardSellingPrice', 'pricingNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'reference', 'name', 'category', 'origin',
+          'initialStock', 'initialUnitCost', 'alertThreshold',
+          'standardSellingPrice', 'pricingNote', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.reference is string && data.reference.size() >= 1 && data.reference.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && isValidOrigin(data.origin)
+        && data.initialStock is number && data.initialStock >= 0 && data.initialStock <= 1000000
+        && data.initialUnitCost is number && data.initialUnitCost >= 0 && data.initialUnitCost <= 100000000
+        && data.alertThreshold is number && data.alertThreshold >= 0 && data.alertThreshold <= 1000000
+        && data.standardSellingPrice is number && data.standardSellingPrice >= 0 && data.standardSellingPrice <= 100000000
+        && data.pricingNote is string && data.pricingNote.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransitOrder(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'orderDate', 'expectedArrivalDate', 'lotNumber', 'origin',
+          'productId', 'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+          'notes', 'transferredEntryId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'orderDate', 'expectedArrivalDate', 'lotNumber', 'origin',
+          'productId', 'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+          'notes', 'transferredEntryId', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidDateStr(data.orderDate)
+        && isValidDateStr(data.expectedArrivalDate)
+        && data.lotNumber is string && data.lotNumber.size() >= 1 && data.lotNumber.size() <= 50
+        && isValidOrigin(data.origin)
+        && isValidId(data.productId)
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 1000000
+        && data.unitPurchasePrice is number && data.unitPurchasePrice >= 0 && data.unitPurchasePrice <= 100000000
+        && data.cargoCustomsFee is number && data.cargoCustomsFee >= 0 && data.cargoCustomsFee <= 100000000
+        && data.notes is string && data.notes.size() <= 300
+        && data.transferredEntryId is string && data.transferredEntryId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockEntry(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'receiptDate', 'lotNumber', 'origin', 'productId',
+          'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+          'sourceTransitOrderId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'receiptDate', 'lotNumber', 'origin', 'productId',
+          'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+          'sourceTransitOrderId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidDateStr(data.receiptDate)
+        && data.lotNumber is string && data.lotNumber.size() >= 1 && data.lotNumber.size() <= 50
+        && isValidOrigin(data.origin)
+        && isValidId(data.productId)
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 1000000
+        && data.unitPurchasePrice is number && data.unitPurchasePrice >= 0 && data.unitPurchasePrice <= 100000000
+        && data.cargoCustomsFee is number && data.cargoCustomsFee >= 0 && data.cargoCustomsFee <= 100000000
+        && data.sourceTransitOrderId is string && data.sourceTransitOrderId.size() <= 128
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockExit(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'saleDate', 'exitType', 'channel', 'customerName',
+          'productId', 'quantity', 'standardUnitPrice', 'unitDiscount',
+          'freeDeliveryCost', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'saleDate', 'exitType', 'channel', 'customerName',
+          'productId', 'quantity', 'standardUnitPrice', 'unitDiscount',
+          'freeDeliveryCost', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidDateStr(data.saleDate)
+        && isValidExitType(data.exitType)
+        && data.channel is string && data.channel.size() >= 1 && data.channel.size() <= 50
+        && data.customerName is string && data.customerName.size() <= 80
+        && isValidId(data.productId)
+        && data.quantity is number && data.quantity > 0 && data.quantity <= 1000000
+        && data.standardUnitPrice is number && data.standardUnitPrice >= 0 && data.standardUnitPrice <= 100000000
+        && data.unitDiscount is number && data.unitDiscount >= 0 && data.unitDiscount <= 100000000
+        && data.freeDeliveryCost is number && data.freeDeliveryCost >= 0 && data.freeDeliveryCost <= 100000000
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCashFlow(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'flowDate', 'direction', 'category', 'label',
+          'amount', 'paymentMethod', 'productId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'flowDate', 'direction', 'category', 'label',
+          'amount', 'paymentMethod', 'productId', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidDateStr(data.flowDate)
+        && data.direction is string && data.direction in ['in', 'out']
+        && isValidCashCategory(data.category)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000000
+        && data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40
+        && data.productId is string && data.productId.size() <= 128
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdSpend(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'spendDate', 'platform', 'productId',
+          'campaignName', 'amount', 'paymentMethod', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'spendDate', 'platform', 'productId',
+          'campaignName', 'amount', 'paymentMethod', 'notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidDateStr(data.spendDate)
+        && data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 40
+        && data.productId is string && data.productId.size() <= 128
+        && data.campaignName is string && data.campaignName.size() >= 1 && data.campaignName.size() <= 100
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActionHistory(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'actionType', 'label', 'clientSeq',
+          'targetCollection', 'targetDocId', 'beforeData', 'hasBefore',
+          'secondaryCollection', 'secondaryDocId', 'secondaryBeforeData',
+          'hasSecondaryBefore', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'actionType', 'label', 'clientSeq',
+          'targetCollection', 'targetDocId', 'beforeData', 'hasBefore',
+          'secondaryCollection', 'secondaryDocId', 'secondaryBeforeData',
+          'hasSecondaryBefore', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidActionType(data.actionType)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 140
+        && data.clientSeq is number && data.clientSeq >= 0
+        && isValidCollectionName(data.targetCollection)
+        && isValidId(data.targetDocId)
+        && data.beforeData is map && data.beforeData.keys().size() <= 20
+        && data.hasBefore is bool
+        && data.secondaryCollection is string && data.secondaryCollection.size() <= 30
+        && data.secondaryDocId is string && data.secondaryDocId.size() <= 128
+        && data.secondaryBeforeData is map && data.secondaryBeforeData.keys().size() <= 20
+        && data.hasSecondaryBefore is bool
+        && data.createdAt is timestamp;
+    }
+
+    // --- Règles par collection isolée sous /users/{userId} ---
+    match /users/{userId}/profile/{settingId} {
+      allow get: if isVerifiedOwner(userId) && settingId == 'settings';
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && settingId == 'settings'
+        && isValidStoreProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && settingId == 'settings'
+        && isValidStoreProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'storeName', 'ownerName', 'logoDataUrl', 'primaryColor',
+          'secondaryColor', 'chartAccents', 'initialCash',
+          'onboardingCompleted', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && settingId == 'settings';
+    }
+
+    match /users/{userId}/products/{productId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(productId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(productId)
+        && isValidProduct(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(productId)
+        && isValidProduct(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'reference', 'name', 'category', 'origin',
+          'initialStock', 'initialUnitCost', 'alertThreshold',
+          'standardSellingPrice', 'pricingNote', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(productId);
+    }
+
+    match /users/{userId}/transitOrders/{orderId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(orderId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(orderId)
+        && isValidTransitOrder(incoming(), userId)
+        && incoming().transferredEntryId == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && productExists(userId, incoming().productId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(orderId)
+        && isValidTransitOrder(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().transferredEntryId == ''
+            && incoming().transferredEntryId == ''
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'orderDate', 'expectedArrivalDate', 'lotNumber', 'origin',
+              'productId', 'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+              'notes', 'updatedAt'
+            ])
+            && productExists(userId, incoming().productId)
+          ) ||
+          (
+            existing().transferredEntryId == ''
+            && isValidId(incoming().transferredEntryId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['transferredEntryId', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/users/$(userId)/entries/$(incoming().transferredEntryId))
+          ) ||
+          (
+            existing().transferredEntryId != ''
+            && incoming().transferredEntryId == ''
+            && incoming().diff(existing()).affectedKeys().hasOnly(['transferredEntryId', 'updatedAt'])
+            && !existsAfter(/databases/$(database)/documents/users/$(userId)/entries/$(existing().transferredEntryId))
+          )
+        );
+      allow delete: if isVerifiedOwner(userId) && isValidId(orderId);
+    }
+
+    match /users/{userId}/entries/{entryId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(entryId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(entryId)
+        && isValidStockEntry(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && productExists(userId, incoming().productId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(entryId)
+        && isValidStockEntry(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'receiptDate', 'lotNumber', 'origin', 'productId',
+          'quantity', 'unitPurchasePrice', 'cargoCustomsFee',
+          'notes', 'updatedAt'
+        ])
+        && productExists(userId, incoming().productId);
+      allow delete: if isVerifiedOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/exits/{exitId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(exitId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(exitId)
+        && isValidStockExit(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && productExists(userId, incoming().productId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(exitId)
+        && isValidStockExit(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'saleDate', 'exitType', 'channel', 'customerName',
+          'productId', 'quantity', 'standardUnitPrice', 'unitDiscount',
+          'freeDeliveryCost', 'notes', 'updatedAt'
+        ])
+        && productExists(userId, incoming().productId);
+      allow delete: if isVerifiedOwner(userId) && isValidId(exitId);
+    }
+
+    match /users/{userId}/cashFlows/{flowId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(flowId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(flowId)
+        && isValidCashFlow(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(flowId)
+        && isValidCashFlow(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'flowDate', 'direction', 'category', 'label',
+          'amount', 'paymentMethod', 'productId', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(flowId);
+    }
+
+    match /users/{userId}/adSpends/{adId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(adId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(adId)
+        && isValidAdSpend(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(adId)
+        && isValidAdSpend(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'spendDate', 'platform', 'productId', 'campaignName',
+          'amount', 'paymentMethod', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(adId);
+    }
+
+    match /users/{userId}/actionHistory/{actionId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(actionId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(actionId)
+        && isValidActionHistory(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(actionId);
+    }
+  }
+}

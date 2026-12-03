@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #059669;
+  --brand-primary-soft: rgba(5, 150, 105, 0.10);
+  --brand-primary-ring: rgba(5, 150, 105, 0.25);
+  --brand-primary-tint: color-mix(in srgb, var(--brand-primary) 7%, #ffffff);
+  --brand-primary-tint-strong: color-mix(in srgb, var(--brand-primary) 14%, #ffffff);
+  --brand-primary-border: color-mix(in srgb, var(--brand-primary) 38%, #cbd5e1);
+  --brand-primary-shadow: color-mix(in srgb, var(--brand-primary) 26%, rgba(15, 23, 42, 0.14));
+  --brand-secondary: #0f172a;
+  --brand-secondary-soft: rgba(15, 23, 42, 0.08);
+  --chart-1: #059669;
+  --chart-2: #0284c7;
+  --chart-3: #d97706;
+  --chart-4: #dc2626;
+}
+
+@layer base {
+  html, body {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    color: #0f172a;
+    background-color: #f8fafc;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Effets de survol fluides avec changement de couleur / nuance (<= 200ms) */
+.zemoap-card-hover {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.zemoap-card-hover:hover {
+  transform: translateY(-2px);
+  background-color: color-mix(in srgb, var(--brand-primary) 2.5%, #ffffff);
+  border-color: color-mix(in srgb, var(--brand-primary) 24%, #cbd5e1);
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.15);
+}
+
+.zemoap-card-interactive {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.zemoap-card-interactive:hover {
+  transform: translateY(-3px);
+  background-color: var(--brand-primary-tint);
+  border-color: var(--brand-primary-border);
+  box-shadow: 0 14px 28px -12px var(--brand-primary-shadow);
+}
+
+.zemoap-card-interactive:active {
+  transform: translateY(-1px);
+  background-color: var(--brand-primary-tint-strong);
+}
+
+.zemoap-row-hover {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.zemoap-row-hover:hover {
+  background-color: var(--brand-primary-tint);
+}
+
+.zemoap-row-hover.cursor-pointer:hover td:first-child {
+  color: var(--brand-primary);
+}
+
+.zemoap-btn-hover {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    filter 150ms ease;
+}
+
+.zemoap-btn-hover:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.18);
+}
+
+.zemoap-btn-hover:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.zemoap-btn-primary {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 150ms ease;
+}
+
+.zemoap-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(0.9);
+  box-shadow: 0 8px 18px -6px var(--brand-primary-shadow);
+}
+
+.zemoap-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.84);
+}
+
+.zemoap-btn-secondary {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.zemoap-btn-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background-color: var(--brand-primary-tint);
+  border-color: var(--brand-primary-border);
+  color: var(--brand-primary);
+  box-shadow: 0 6px 14px -8px var(--brand-primary-shadow);
+}
+
+.zemoap-btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+  background-color: var(--brand-primary-tint-strong);
+}
+
+.zemoap-icon-btn {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.zemoap-icon-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+
+.zemoap-tab-btn {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.zemoap-tab-btn:hover:not(.is-active) {
+  background-color: var(--brand-primary-tint);
+  color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

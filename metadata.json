@@ -1,0 +1,6 @@
+{
+  "name": "ZEMOAP",
+  "description": "Plateforme de gestion commerciale, logistique multi-provenances, stock et rentabilité en FCFA pour l'achat-revente au Bénin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

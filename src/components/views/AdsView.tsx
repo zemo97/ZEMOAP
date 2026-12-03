@@ -1,0 +1,387 @@
+import React, { useMemo, useState } from 'react';
+import { Edit2, Plus, Trash2, X } from 'lucide-react';
+import { useZemoap } from '../../context/ZemoapContext';
+import type { AdSpend } from '../../types/zemoap';
+import {
+  AD_PLATFORMS,
+  formatDateFR,
+  formatFCFA,
+  getTodayISO,
+  PAYMENT_METHODS,
+} from '../../utils/calculations';
+import { PeriodFilterBar } from '../PeriodFilterBar';
+
+interface AdFormState {
+  spendDate: string;
+  platform: string;
+  productId: string;
+  campaignName: string;
+  amount: string;
+  paymentMethod: string;
+  notes: string;
+}
+
+export function AdsView() {
+  const { products, filteredAds, addAdSpend, updateAdSpend, deleteAdSpend } = useZemoap();
+
+  const [platformFilter, setPlatformFilter] = useState<string>('ALL');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const today = getTodayISO();
+  const [form, setForm] = useState<AdFormState>({
+    spendDate: today,
+    platform: AD_PLATFORMS[0],
+    productId: products[0]?.id || 'general',
+    campaignName: '',
+    amount: '10000',
+    paymentMethod: PAYMENT_METHODS[0],
+    notes: '',
+  });
+
+  const productNameMap = useMemo(() => {
+    const map = new Map<string, string>();
+    products.forEach((p) => map.set(p.id, p.name));
+    return map;
+  }, [products]);
+
+  const filtered = useMemo(() => {
+    return [...filteredAds]
+      .filter((a) => (platformFilter === 'ALL' ? true : a.platform === platformFilter))
+      .sort((a, b) => b.spendDate.localeCompare(a.spendDate));
+  }, [filteredAds, platformFilter]);
+
+  const totalSpent = useMemo(() => filtered.reduce((acc, a) => acc + a.amount, 0), [filtered]);
+
+  const byPlatform = useMemo(() => {
+    const map = new Map<string, number>();
+    filteredAds.forEach((a) => map.set(a.platform, (map.get(a.platform) || 0) + a.amount));
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
+  }, [filteredAds]);
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm({
+      spendDate: today,
+      platform: AD_PLATFORMS[0],
+      productId: products[0]?.id || 'general',
+      campaignName: '',
+      amount: '10000',
+      paymentMethod: PAYMENT_METHODS[0],
+      notes: '',
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (ad: AdSpend) => {
+    setEditingId(ad.id);
+    setForm({
+      spendDate: ad.spendDate,
+      platform: ad.platform,
+      productId: ad.productId,
+      campaignName: ad.campaignName,
+      amount: String(ad.amount),
+      paymentMethod: ad.paymentMethod,
+      notes: ad.notes,
+    });
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        spendDate: form.spendDate,
+        platform: form.platform,
+        productId: form.productId || 'general',
+        campaignName: form.campaignName.trim() || `Campagne ${form.platform}`,
+        amount: Math.max(1, Number(form.amount) || 1),
+        paymentMethod: form.paymentMethod,
+        notes: form.notes.trim(),
+      };
+      if (editingId) {
+        await updateAdSpend(editingId, payload);
+      } else {
+        await addAdSpend(payload);
+      }
+      setModalOpen(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <PeriodFilterBar />
+
+      {/* Cartes par plateforme */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+          <div className="text-xs text-slate-500">Total Publicité Ads</div>
+          <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
+            {formatFCFA(totalSpent)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">
+            Déduit du Bénéfice Net Réel
+          </div>
+        </div>
+        {byPlatform.slice(0, 3).map(([plat, amt]) => (
+          <div key={plat} className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+            <div className="text-xs text-slate-500">{plat}</div>
+            <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
+              {formatFCFA(amt)}
+            </div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Sur la période</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Barre d'actions */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 zemoap-card-hover">
+        <select
+          value={platformFilter}
+          onChange={(e) => setPlatformFilter(e.target.value)}
+          aria-label="Filtrer par plateforme publicitaire"
+          className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+        >
+          <option value="ALL">Toutes les plateformes</option>
+          {AD_PLATFORMS.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
+          style={{ backgroundColor: 'var(--brand-primary)' }}
+        >
+          <Plus className="w-4 h-4" />
+          Nouvelle dépense Ads
+        </button>
+      </div>
+
+      {/* Tableau Pub Ads */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+        {filtered.length === 0 ? (
+          <div className="p-10 text-center text-xs text-slate-500">
+            Aucune dépense publicitaire enregistrée.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 text-left whitespace-nowrap">
+                  <th className="py-2.5 px-3 font-semibold">Date</th>
+                  <th className="py-2.5 px-3 font-semibold">Plateforme</th>
+                  <th className="py-2.5 px-3 font-semibold">Campagne · Produit</th>
+                  <th className="py-2.5 px-3 font-semibold">Moyen paiement</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Montant (FCFA)</th>
+                  <th className="py-2.5 px-3 font-semibold">Remarques</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtered.map((ad) => (
+                  <tr key={ad.id} className="zemoap-row-hover">
+                    <td className="py-3 px-3 font-mono-num text-slate-700 whitespace-nowrap">
+                      {formatDateFR(ad.spendDate)}
+                    </td>
+                    <td className="py-3 px-3 font-medium text-slate-900 whitespace-nowrap">
+                      {ad.platform}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-slate-900">{ad.campaignName}</div>
+                      <div className="text-[11px] text-slate-500">
+                        {ad.productId === 'general'
+                          ? 'Campagne générale boutique'
+                          : productNameMap.get(ad.productId) || 'Produit'}
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
+                      {ad.paymentMethod}
+                    </td>
+                    <td className="py-3 px-3 text-right font-mono-num font-bold text-rose-600 whitespace-nowrap">
+                      {formatFCFA(ad.amount)}
+                    </td>
+                    <td className="py-3 px-3 text-slate-500 max-w-xs truncate">
+                      {ad.notes || '—'}
+                    </td>
+                    <td className="py-3 px-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(ad)}
+                          title="Modifier"
+                          className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer zemoap-icon-btn"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteAdSpend(ad.id)}
+                          title="Supprimer"
+                          className="p-1.5 rounded-md text-slate-500 hover:text-rose-700 hover:bg-rose-100 cursor-pointer zemoap-icon-btn"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modal Dépense Pub */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <form
+            onSubmit={handleSubmit}
+            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-base font-bold text-slate-900">
+                {editingId ? 'Modifier la dépense publicitaire' : 'Nouvelle dépense Publicité Ads'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Date</label>
+                <input
+                  type="date"
+                  required
+                  value={form.spendDate}
+                  onChange={(e) => setForm({ ...form, spendDate: e.target.value })}
+                  className="w-full px-3 py-2 text-xs font-mono-num border border-slate-200 rounded-lg cursor-pointer"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Plateforme</label>
+                <select
+                  value={form.platform}
+                  onChange={(e) => setForm({ ...form, platform: e.target.value })}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white cursor-pointer"
+                >
+                  {AD_PLATFORMS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Produit concerné
+              </label>
+              <select
+                value={form.productId}
+                onChange={(e) => setForm({ ...form, productId: e.target.value })}
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white cursor-pointer"
+              >
+                <option value="general">Campagne générale boutique</option>
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.reference})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                Nom de la campagne
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={100}
+                value={form.campaignName}
+                onChange={(e) => setForm({ ...form, campaignName: e.target.value })}
+                placeholder="Ex : Promo Gilet Hydratation Cotonou"
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Montant dépensé (FCFA)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  required
+                  value={form.amount}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                  className="w-full px-3 py-2 text-xs font-mono-num border border-slate-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  Moyen de paiement
+                </label>
+                <select
+                  value={form.paymentMethod}
+                  onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white cursor-pointer"
+                >
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm} value={pm}>
+                      {pm}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Remarques</label>
+              <input
+                type="text"
+                maxLength={300}
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
+                style={{ backgroundColor: 'var(--brand-primary)' }}
+              >
+                {saving ? 'Enregistrement...' : editingId ? 'Mettre à jour' : 'Enregistrer'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "StoreProfile": {
+      "title": "StoreProfile",
+      "description": "Configuration visuelle et paramètres de la boutique ZEMOAP de l'utilisateur.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID Firebase du propriétaire de la boutique.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Nom de l'entreprise ou boutique affiché dans la barre latérale.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Nom du gérant ou responsable.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "logoDataUrl": {
+          "type": "string",
+          "description": "Logo compressé en Data URL (vide si non défini).",
+          "maxLength": 180000
+        },
+        "primaryColor": {
+          "type": "string",
+          "description": "Couleur principale hexadécimale.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "secondaryColor": {
+          "type": "string",
+          "description": "Couleur secondaire hexadécimale.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "chartAccents": {
+          "type": "array",
+          "description": "Palette de 4 couleurs hexadécimales pour les graphiques et cartes."
+        },
+        "initialCash": {
+          "type": "number",
+          "description": "Fond de caisse initial en FCFA."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Indique si l'assistant initial de boutique a été complété."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "storeName",
+        "ownerName",
+        "logoDataUrl",
+        "primaryColor",
+        "secondaryColor",
+        "chartAccents",
+        "initialCash",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Article du catalogue avec provenance, seuils d'alerte et tarification standard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reference": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "origin": { "type": "string", "enum": ["Chine", "Nigeria", "Local Bénin"], "maxLength": 30 },
+        "initialStock": { "type": "number" },
+        "initialUnitCost": { "type": "number" },
+        "alertThreshold": { "type": "number" },
+        "standardSellingPrice": { "type": "number" },
+        "pricingNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "reference", "name", "category", "origin",
+        "initialStock", "initialUnitCost", "alertThreshold",
+        "standardSellingPrice", "pricingNote", "createdAt", "updatedAt"
+      ]
+    },
+    "TransitOrder": {
+      "title": "TransitOrder",
+      "description": "Commande fournisseur en transit avec suivi d'arrivée et transfert sans doublon vers les entrées produits.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "expectedArrivalDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "lotNumber": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "origin": { "type": "string", "enum": ["Chine", "Nigeria", "Local Bénin"], "maxLength": 30 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "number" },
+        "unitPurchasePrice": { "type": "number" },
+        "cargoCustomsFee": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "transferredEntryId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "orderDate", "expectedArrivalDate", "lotNumber", "origin",
+        "productId", "quantity", "unitPurchasePrice", "cargoCustomsFee",
+        "notes", "transferredEntryId", "createdAt", "updatedAt"
+      ]
+    },
+    "StockEntry": {
+      "title": "StockEntry",
+      "description": "Entrée physique de produits en stock avec coût unitaire d'achat et frais cargo/douane.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "lotNumber": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "origin": { "type": "string", "enum": ["Chine", "Nigeria", "Local Bénin"], "maxLength": 30 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "number" },
+        "unitPurchasePrice": { "type": "number" },
+        "cargoCustomsFee": { "type": "number" },
+        "sourceTransitOrderId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "receiptDate", "lotNumber", "origin", "productId",
+        "quantity", "unitPurchasePrice", "cargoCustomsFee",
+        "sourceTransitOrderId", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "StockExit": {
+      "title": "StockExit",
+      "description": "Sortie physique de produits (vente standard, remise, gros, perte ou échantillon).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saleDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "exitType": { "type": "string", "enum": ["vente_standard", "vente_remise", "vente_gros", "perte_defectueux", "echantillon_cadeau"], "maxLength": 30 },
+        "channel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "number" },
+        "standardUnitPrice": { "type": "number" },
+        "unitDiscount": { "type": "number" },
+        "freeDeliveryCost": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "saleDate", "exitType", "channel", "customerName",
+        "productId", "quantity", "standardUnitPrice", "unitDiscount",
+        "freeDeliveryCost", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "CashFlow": {
+      "title": "CashFlow",
+      "description": "Mouvement financier d'entrée ou de sortie d'argent en caisse (achat marchandise, livraisons, autres dépenses, apports).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "flowDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "direction": { "type": "string", "enum": ["in", "out"], "maxLength": 10 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "achat_marchandise",
+            "cargo_douane",
+            "livraisons",
+            "autres_depenses",
+            "apport_caisse",
+            "remboursement",
+            "autre_entree"
+          ],
+          "maxLength": 30
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "flowDate", "direction", "category", "label",
+        "amount", "paymentMethod", "productId", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "AdSpend": {
+      "title": "AdSpend",
+      "description": "Dépense publicitaire (Facebook Ads, TikTok Ads, etc.) déduite du bénéfice net réel.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "spendDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "campaignName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "spendDate", "platform", "productId",
+        "campaignName", "amount", "paymentMethod", "notes", "createdAt", "updatedAt"
+      ]
+    },
+    "ActionHistoryItem": {
+      "title": "ActionHistoryItem",
+      "description": "Snapshot d'une des 5 dernières actions annulables.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actionType": { "type": "string", "enum": ["create", "update", "delete", "transfer"], "maxLength": 20 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "clientSeq": { "type": "number" },
+        "targetCollection": { "type": "string", "enum": ["products", "transitOrders", "entries", "exits", "cashFlows", "adSpends"], "maxLength": 30 },
+        "targetDocId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "beforeData": { "type": "object" },
+        "hasBefore": { "type": "boolean" },
+        "secondaryCollection": { "type": "string", "maxLength": 30 },
+        "secondaryDocId": { "type": "string", "maxLength": 128 },
+        "secondaryBeforeData": { "type": "object" },
+        "hasSecondaryBefore": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "actionType", "label", "clientSeq", "targetCollection",
+        "targetDocId", "beforeData", "hasBefore", "secondaryCollection",
+        "secondaryDocId", "secondaryBeforeData", "hasSecondaryBefore", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreProfile" },
+      "description": "Paramètres visuels, logo et fond de caisse de la boutique."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalogue produits isolé par utilisateur."
+    },
+    "/users/{userId}/transitOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/TransitOrder" },
+      "description": "Commandes en transit isolées par utilisateur."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/StockEntry" },
+      "description": "Entrées physiques de produits en stock."
+    },
+    "/users/{userId}/exits/{exitId}": {
+      "schema": { "$ref": "#/entities/StockExit" },
+      "description": "Sorties physiques de produits."
+    },
+    "/users/{userId}/cashFlows/{flowId}": {
+      "schema": { "$ref": "#/entities/CashFlow" },
+      "description": "Entrées et sorties d'argent en caisse."
+    },
+    "/users/{userId}/adSpends/{adId}": {
+      "schema": { "$ref": "#/entities/AdSpend" },
+      "description": "Dépenses publicitaires."
+    },
+    "/users/{userId}/actionHistory/{actionId}": {
+      "schema": { "$ref": "#/entities/ActionHistoryItem" },
+      "description": "Pile des 5 dernières actions annulables."
+    }
+  }
+}
