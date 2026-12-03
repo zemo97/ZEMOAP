@@ -1,8 +1,12 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
-  signInWithPopup,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signOut,
+  updateProfile as updateAuthProfile,
   type User,
 } from 'firebase/auth';
 import {
@@ -17,7 +21,6 @@ import {
 import {
   auth,
   db,
-  googleProvider,
   handleFirestoreError,
   OperationType,
   testFirestoreConnection,
@@ -93,6 +96,7 @@ interface ToastMessage {
 
 interface ZemoapContextValue {
   user: User | null;
+  emailVerified: boolean;
   authLoading: boolean;
   dataLoading: boolean;
   profile: StoreProfile | null;
@@ -126,7 +130,16 @@ interface ZemoapContextValue {
   filteredAds: AdSpend[];
   toasts: ToastMessage[];
   notify: (text: string, tone?: ToastMessage['tone']) => void;
-  signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (input: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+  }) => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshEmailVerification: () => Promise<boolean>;
   logout: () => Promise<void>;
   completeOnboarding: (
     profileInput: {
@@ -178,8 +191,39 @@ interface ZemoapContextValue {
 
 const ZemoapContext = createContext<ZemoapContextValue | null>(null);
 
+function formatFirebaseAuthError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Adresse e-mail ou mot de passe incorrect.';
+    case 'auth/email-already-in-use':
+      return 'Un compte existe déjà avec cette adresse e-mail. Connectez-vous.';
+    case 'auth/invalid-email':
+      return 'Veuillez saisir une adresse e-mail valide.';
+    case 'auth/weak-password':
+      return 'Le mot de passe doit contenir au moins 6 caractères.';
+    case 'auth/too-many-requests':
+      return 'Trop de tentatives. Patientez quelques instants avant de réessayer.';
+    case 'auth/operation-not-allowed':
+      return "La connexion par e-mail/mot de passe n'est pas encore activée dans votre console Firebase (Authentication → Sign-in method).";
+    case 'auth/network-request-failed':
+      return 'Erreur réseau. Vérifiez votre connexion Internet.';
+    case 'auth/user-disabled':
+      return 'Ce compte utilisateur a été désactivé.';
+    default:
+      return err instanceof Error ? err.message : "Une erreur d'authentification est survenue.";
+  }
+}
+
 export function ZemoapProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
 
@@ -232,6 +276,7 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      setEmailVerified(Boolean(firebaseUser?.emailVerified));
       setAuthLoading(false);
       if (!firebaseUser) {
         setProfile(null);
@@ -265,7 +310,10 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
   }, [profile]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !emailVerified) {
+      setDataLoading(false);
+      return;
+    }
     setDataLoading(true);
     const uid = user.uid;
 
@@ -337,7 +385,7 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
       unsubAds();
       unsubHistory();
     };
-  }, [user]);
+  }, [user, emailVerified]);
 
   const sortedHistory = useMemo(
     () => [...actionHistory].sort((a, b) => b.clientSeq - a.clientSeq).slice(0, 5),
@@ -360,17 +408,101 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
     [products, transitOrders, entries, exits, cashFlows, adSpends, profile?.initialCash, periodFilter, chartYear]
   );
 
-  const signInWithGoogle = async () => {
+  const signInWithEmail: ZemoapContextValue['signInWithEmail'] = async (email, password) => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      throw new Error('Veuillez renseigner votre e-mail et votre mot de passe.');
+    }
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      setEmailVerified(Boolean(cred.user.emailVerified));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Connexion annulée.';
-      notify(msg, 'error');
+      const message = formatFirebaseAuthError(err);
+      notify(message, 'error');
+      throw new Error(message);
+    }
+  };
+
+  const signUpWithEmail: ZemoapContextValue['signUpWithEmail'] = async ({
+    firstName,
+    lastName,
+    email,
+    password,
+  }) => {
+    const cleanFirst = firstName.trim();
+    const cleanLast = lastName.trim();
+    const cleanEmail = email.trim();
+    if (!cleanFirst || !cleanLast) {
+      throw new Error('Veuillez renseigner votre nom et votre prénom.');
+    }
+    if (!cleanEmail || password.length < 6) {
+      throw new Error('Veuillez saisir un e-mail valide et un mot de passe d’au moins 6 caractères.');
+    }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      const fullName = `${cleanFirst} ${cleanLast}`.trim();
+      await updateAuthProfile(cred.user, { displayName: fullName });
+      await cred.user.reload();
+      await sendEmailVerification(cred.user);
+      setUser(auth.currentUser);
+      setEmailVerified(Boolean(cred.user.emailVerified));
+      notify(`Compte créé pour ${fullName}. Un lien de vérification a été envoyé à ${cleanEmail}.`);
+    } catch (err) {
+      const message = formatFirebaseAuthError(err);
+      notify(message, 'error');
+      throw new Error(message);
+    }
+  };
+
+  const sendPasswordReset: ZemoapContextValue['sendPasswordReset'] = async (email) => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      throw new Error('Veuillez saisir votre adresse e-mail.');
+    }
+    try {
+      await sendPasswordResetEmail(auth, cleanEmail);
+      notify(`Un e-mail de réinitialisation a été envoyé à ${cleanEmail}.`);
+    } catch (err) {
+      const message = formatFirebaseAuthError(err);
+      notify(message, 'error');
+      throw new Error(message);
+    }
+  };
+
+  const resendVerificationEmail: ZemoapContextValue['resendVerificationEmail'] = async () => {
+    if (!auth.currentUser) return;
+    try {
+      await sendEmailVerification(auth.currentUser);
+      notify(`E-mail de vérification renvoyé à ${auth.currentUser.email ?? 'votre adresse'}.`);
+    } catch (err) {
+      const message = formatFirebaseAuthError(err);
+      notify(message, 'error');
+      throw new Error(message);
+    }
+  };
+
+  const refreshEmailVerification: ZemoapContextValue['refreshEmailVerification'] = async () => {
+    if (!auth.currentUser) return false;
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      const verified = Boolean(auth.currentUser.emailVerified);
+      setUser(auth.currentUser);
+      setEmailVerified(verified);
+      if (!verified) {
+        notify("Votre adresse e-mail n'est pas encore confirmée. Vérifiez votre boîte de réception.", 'info');
+      }
+      return verified;
+    } catch (err) {
+      const message = formatFirebaseAuthError(err);
+      notify(message, 'error');
+      return false;
     }
   };
 
   const logout = async () => {
     await signOut(auth);
+    setEmailVerified(false);
   };
 
   const requireUid = (): string => {
@@ -1178,6 +1310,7 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
     <ZemoapContext.Provider
       value={{
         user,
+        emailVerified,
         authLoading,
         dataLoading,
         profile,
@@ -1195,7 +1328,11 @@ export function ZemoapProvider({ children }: { children: React.ReactNode }) {
         ...analytics,
         toasts,
         notify,
-        signInWithGoogle,
+        signInWithEmail,
+        signUpWithEmail,
+        sendPasswordReset,
+        resendVerificationEmail,
+        refreshEmailVerification,
         logout,
         completeOnboarding,
         updateProfile,
