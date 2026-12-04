@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Edit2, Plus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Edit2, List, Plus, Table2, Trash2, X } from 'lucide-react';
 import { useZemoap } from '../../context/ZemoapContext';
 import type { AdSpend } from '../../types/zemoap';
 import {
@@ -23,12 +23,14 @@ interface AdFormState {
 
 interface AdsViewProps {
   hidePeriodBar?: boolean;
+  createSignal?: number;
 }
 
-export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
+export function AdsView({ hidePeriodBar = false, createSignal = 0 }: AdsViewProps = {}) {
   const { products, filteredAds, addAdSpend, updateAdSpend, deleteAdSpend } = useZemoap();
 
   const [platformFilter, setPlatformFilter] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -78,6 +80,13 @@ export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
     setModalOpen(true);
   };
 
+  useEffect(() => {
+    if (createSignal > 0) {
+      openCreate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
+
   const openEdit = (ad: AdSpend) => {
     setEditingId(ad.id);
     setForm({
@@ -122,33 +131,33 @@ export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
 
       {/* Cartes par plateforme */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs text-slate-500">Total Publicité Ads</div>
-          <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs text-[#434655]">Total Publicité Ads</div>
+          <div className="text-xl font-bold font-mono-num text-[#1A1B23] mt-1.5">
             {formatFCFA(totalSpent)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-[#434655] mt-1">
             Déduit du Bénéfice Net Réel
           </div>
         </div>
         {byPlatform.slice(0, 3).map(([plat, amt]) => (
-          <div key={plat} className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-            <div className="text-xs text-slate-500">{plat}</div>
-            <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
+          <div key={plat} className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+            <div className="text-xs text-[#434655]">{plat}</div>
+            <div className="text-xl font-bold font-mono-num text-[#1A1B23] mt-1.5">
               {formatFCFA(amt)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">Sur la période</div>
+            <div className="text-[11px] text-[#434655] mt-1">Sur la période</div>
           </div>
         ))}
       </div>
 
       {/* Barre d'actions */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
+      <div className="zemoap-glass rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 zemoap-card-pad">
         <select
           value={platformFilter}
           onChange={(e) => setPlatformFilter(e.target.value)}
           aria-label="Filtrer par plateforme publicitaire"
-          className="w-full sm:w-auto px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+          className="w-full sm:w-auto px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
         >
           <option value="ALL">Toutes les plateformes</option>
           {AD_PLATFORMS.map((p) => (
@@ -158,24 +167,104 @@ export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
           ))}
         </select>
 
-        <button
-          type="button"
-          onClick={openCreate}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
-          style={{ backgroundColor: 'var(--brand-primary)' }}
-        >
-          <Plus className="w-4 h-4" />
-          Nouvelle dépense Ads
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 justify-between sm:justify-end">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/80 rounded-full">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              Liste
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              Tableau
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={openCreate}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
+            style={{ backgroundColor: 'var(--brand-primary)' }}
+          >
+            <Plus className="w-4 h-4" />
+            Nouvelle dépense Ads
+          </button>
+        </div>
       </div>
 
-      {/* Tableau Pub Ads */}
-      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
-            Aucune dépense publicitaire enregistrée.
-          </div>
-        ) : (
+      {/* Liste Liquid Glass ou Tableau Pub Ads */}
+      {filtered.length === 0 ? (
+        <div className="zemoap-glass rounded-3xl p-10 text-center text-xs text-[#434655]">
+          Aucune dépense publicitaire enregistrée.
+        </div>
+      ) : viewMode === 'list' ? (
+        <section
+          aria-label="Historique des dépenses publicitaires"
+          className="rounded-3xl zemoap-glass divide-y divide-slate-200/60 overflow-hidden"
+        >
+          {filtered.map((ad) => (
+            <div
+              key={ad.id}
+              className="flex items-center justify-between gap-4 p-4 sm:p-5 hover:bg-white/55 transition-colors"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-10 h-10 rounded-full bg-[#FFDAD6] text-[#93000A] flex items-center justify-center shrink-0">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm sm:text-base font-semibold text-[#1A1B23] truncate">
+                    {ad.platform} · {ad.campaignName}
+                  </p>
+                  <p className="text-xs text-[#434655] truncate">
+                    {formatDateFR(ad.spendDate)} · {ad.paymentMethod} ·{' '}
+                    {ad.productId === 'general'
+                      ? 'Boutique générale'
+                      : productNameMap.get(ad.productId) || 'Produit'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-sm sm:text-base font-semibold font-mono-num tabular-nums text-[#BA1A1A]">
+                  −{formatFCFA(ad.amount)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openEdit(ad)}
+                  title="Modifier"
+                  className="p-2 rounded-xl text-slate-500 hover:text-[#1A1B23] hover:bg-slate-100 cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteAdSpend(ad.id)}
+                  title="Supprimer"
+                  className="p-2 rounded-xl text-slate-500 hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/60 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -240,15 +329,15 @@ export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modal Dépense Pub */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/40 backdrop-blur-sm zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
+            className="w-full max-w-lg bg-white/95 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

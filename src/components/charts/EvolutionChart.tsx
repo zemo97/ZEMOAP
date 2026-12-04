@@ -66,13 +66,13 @@ export function EvolutionChart({
   const hovered = hoverIdx !== null ? buckets[hoverIdx] : null;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full zemoap-card-hover zemoap-card-pad">
+    <div className="zemoap-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between h-full zemoap-card-pad">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-semibold text-[#1A1B23]">
             Évolution ({targetYear})
           </h2>
-          <p className="text-xs font-normal text-slate-500 mt-0.5">
+          <p className="text-xs font-normal text-[#434655] mt-0.5">
             Ventes, Bénéfice Net et Sorties d’argent
           </p>
         </div>
@@ -82,7 +82,7 @@ export function EvolutionChart({
             value={targetYear}
             onChange={(e) => onChangeYear(Number(e.target.value))}
             aria-label="Année du graphique"
-            className="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200/80 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)] hover:text-slate-900"
+            className="px-3.5 py-1.5 text-xs font-semibold bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
           >
             {availableYears.map((yr) => (
               <option key={yr} value={yr}>
@@ -91,7 +91,7 @@ export function EvolutionChart({
             ))}
           </select>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100/80 rounded-full">
             {(
               [
                 { key: 'all', label: 'Vue globale' },
@@ -106,10 +106,15 @@ export function EvolutionChart({
                   key={tab.key}
                   type="button"
                   onClick={() => setSeriesFilter(tab.key)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer zemoap-tab-btn ${
+                  style={
                     active
-                      ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                      : 'text-slate-600'
+                      ? { backgroundColor: 'var(--brand-primary)', color: '#ffffff' }
+                      : undefined
+                  }
+                  className={`px-3 py-1 text-xs rounded-full whitespace-nowrap shrink-0 cursor-pointer zemoap-tab-btn ${
+                    active
+                      ? 'is-active font-semibold shadow-xs'
+                      : 'text-[#434655] font-medium'
                   }`}
                 >
                   {tab.label}

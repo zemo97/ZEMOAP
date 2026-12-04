@@ -25,27 +25,33 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
     periodFilter.startDate === last30Start &&
     periodFilter.endDate === today;
 
+  const activeTabStyle = {
+    backgroundColor: 'var(--brand-primary)',
+    color: '#ffffff',
+  };
+
   return (
     <div
-      className={`bg-white border border-slate-200/80 rounded-xl ${
+      className={`zemoap-glass rounded-3xl ${
         compact ? 'p-4' : 'p-4 sm:px-5 sm:py-4'
-      } flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad`}
+      } flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-pad`}
     >
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-          <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A1B23]">
+          <Calendar className="w-3.5 h-3.5 text-[#434655] shrink-0" />
           <span>Période :</span>
         </div>
 
         {/* Boutons de sélection rapide au clic */}
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100/80 rounded-full">
           <button
             type="button"
             onClick={() => setPeriodFilter((prev) => ({ ...prev, mode: 'all' }))}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+            style={periodFilter.mode === 'all' ? activeTabStyle : undefined}
+            className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
               periodFilter.mode === 'all'
-                ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600'
+                ? 'is-active font-semibold shadow-xs'
+                : 'text-[#434655] font-medium'
             }`}
           >
             Toutes
@@ -60,10 +66,15 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
                 monthKey: currentMonth,
               }))
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+            style={
               periodFilter.mode === 'month' && periodFilter.monthKey === currentMonth
-                ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600'
+                ? activeTabStyle
+                : undefined
+            }
+            className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+              periodFilter.mode === 'month' && periodFilter.monthKey === currentMonth
+                ? 'is-active font-semibold shadow-xs'
+                : 'text-[#434655] font-medium'
             }`}
           >
             Ce mois
@@ -79,10 +90,11 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
                 endDate: today,
               }))
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+            style={isLast30 ? activeTabStyle : undefined}
+            className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
               isLast30
-                ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600'
+                ? 'is-active font-semibold shadow-xs'
+                : 'text-[#434655] font-medium'
             }`}
           >
             30 derniers j.
@@ -97,10 +109,11 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
                 year: prev.year || currentYear,
               }))
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+            style={periodFilter.mode === 'year' ? activeTabStyle : undefined}
+            className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
               periodFilter.mode === 'year'
-                ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600'
+                ? 'is-active font-semibold shadow-xs'
+                : 'text-[#434655] font-medium'
             }`}
           >
             Année
@@ -116,10 +129,11 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
                 endDate: prev.endDate || today,
               }))
             }
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+            style={periodFilter.mode === 'custom' && !isLast30 ? activeTabStyle : undefined}
+            className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
               periodFilter.mode === 'custom' && !isLast30
-                ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                : 'text-slate-600'
+                ? 'is-active font-semibold shadow-xs'
+                : 'text-[#434655] font-medium'
             }`}
           >
             Personnalisée
@@ -138,7 +152,7 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
               }))
             }
             aria-label="Choisir l'année"
-            className="px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-200/80 rounded-lg text-slate-800 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            className="px-3.5 py-2 text-xs font-semibold bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
           >
             {availableYears.map((yr) => (
               <option key={yr} value={yr}>

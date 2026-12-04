@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Edit2, Plus, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowDownLeft, ArrowUpRight, Edit2, List, Plus, Table2, Trash2, X } from 'lucide-react';
 import { useZemoap } from '../../context/ZemoapContext';
 import type { CashCategory, CashDirection, CashFlow } from '../../types/zemoap';
 import {
@@ -33,9 +33,13 @@ const IN_CATEGORIES: CashCategory[] = ['apport_caisse', 'remboursement', 'autre_
 
 interface CashFlowsViewProps {
   hidePeriodBar?: boolean;
+  createSignal?: number;
 }
 
-export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}) {
+export function CashFlowsView({
+  hidePeriodBar = false,
+  createSignal = 0,
+}: CashFlowsViewProps = {}) {
   const {
     products,
     filteredCash,
@@ -48,6 +52,7 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
 
   const [directionFilter, setDirectionFilter] = useState<'ALL' | 'in' | 'out'>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -91,6 +96,13 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
     });
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (createSignal > 0) {
+      openCreate('out');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
 
   const openEdit = (flow: CashFlow) => {
     setEditingId(flow.id);
@@ -151,50 +163,50 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
 
       {/* Cartes de distinction Flux d'Argent */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Point Total en Caisse</div>
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Point Total en Caisse</div>
           <div
             className={`text-xl font-bold font-mono-num mt-1.5 ${
-              summary.cashBalance >= 0 ? 'text-slate-900' : 'text-rose-600'
+              summary.cashBalance >= 0 ? 'text-[#1A1B23]' : 'text-[#BA1A1A]'
             }`}
           >
             {formatFCFA(summary.cashBalance)}
           </div>
-          <div className="text-[11px] font-light text-slate-500 mt-1">
+          <div className="text-[11px] text-[#434655] mt-1">
             Initial {formatFCFA(profile?.initialCash ?? 0)} + Flux nets
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Total Entrées d’Argent</div>
-          <div className="text-xl font-bold font-mono-num text-emerald-700 mt-1.5">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Total Entrées d’Argent</div>
+          <div className="text-xl font-bold font-mono-num text-[#15803D] mt-1.5">
             {formatFCFA(summary.totalMoneyIn)}
           </div>
-          <div className="text-[11px] font-light text-slate-500 mt-1">
+          <div className="text-[11px] text-[#434655] mt-1">
             Ventes ({formatFCFA(summary.netRevenue)}) + Apports ({formatFCFA(summary.manualCashIn)})
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Sorties Achats & Cargo</div>
-          <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Sorties Achats & Cargo</div>
+          <div className="text-xl font-bold font-mono-num text-[#1A1B23] mt-1.5">
             {formatFCFA(summary.subOutflows.merchandiseAndCargo)}
           </div>
-          <div className="text-[11px] font-light text-slate-500 mt-1">
+          <div className="text-[11px] text-[#434655] mt-1">
             Marchandises & transit
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Livraisons, Pub & Autres</div>
-          <div className="text-xl font-bold font-mono-num text-rose-600 mt-1.5">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Livraisons, Pub & Autres</div>
+          <div className="text-xl font-bold font-mono-num text-[#BA1A1A] mt-1.5">
             {formatFCFA(
               summary.subOutflows.deliveries +
                 summary.subOutflows.otherExpenses +
                 summary.subOutflows.ads
             )}
           </div>
-          <div className="text-[11px] font-light text-slate-500 mt-1">
+          <div className="text-[11px] text-[#434655] mt-1">
             Livr. {formatFCFA(summary.subOutflows.deliveries)} · Autres{' '}
             {formatFCFA(summary.subOutflows.otherExpenses)}
           </div>
@@ -202,24 +214,29 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
       </div>
 
       {/* Filtres & Boutons d'action au clic */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 zemoap-card-hover zemoap-card-pad">
+      <div className="zemoap-glass rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 zemoap-card-pad">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-full overflow-x-auto">
             {(
               [
                 { key: 'ALL', label: 'Tous' },
-                { key: 'out', label: "Sorties d'argent" },
-                { key: 'in', label: "Entrées d'argent" },
+                { key: 'in', label: 'Entrées' },
+                { key: 'out', label: 'Sorties' },
               ] as const
             ).map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setDirectionFilter(t.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+                style={
                   directionFilter === t.key
-                    ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                    : 'text-slate-600'
+                    ? { backgroundColor: 'var(--brand-primary)', color: '#ffffff' }
+                    : undefined
+                }
+                className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+                  directionFilter === t.key
+                    ? 'is-active shadow-xs font-semibold'
+                    : 'text-[#434655] font-medium'
                 }`}
               >
                 {t.label}
@@ -231,7 +248,7 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             aria-label="Filtrer par catégorie de caisse"
-            className="w-full sm:w-auto px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            className="w-full sm:w-auto px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
           >
             <option value="ALL">Toutes catégories</option>
             {(Object.keys(CASH_CATEGORY_META) as CashCategory[]).map((k) => (
@@ -242,19 +259,46 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
           </select>
         </div>
 
-        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/80 rounded-full">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              Liste
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              Tableau
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => openCreate('in')}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl border border-slate-200/80 bg-white/85 text-[#1A1B23] text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-secondary"
           >
-            <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
+            <ArrowDownLeft className="w-3.5 h-3.5 text-[#15803D]" />
             Entrée d’argent
           </button>
           <button
             type="button"
             onClick={() => openCreate('out')}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-primary"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-white text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-primary"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" />
@@ -263,16 +307,85 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
         </div>
       </div>
 
-      {/* Tableau des mouvements d'argent */}
-      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center space-y-2">
-            <p className="text-xs text-slate-500">
-              Aucun mouvement d’argent manuel enregistré. Les encaissements de ventes et la pub Ads
-              s’ajoutent automatiquement à votre caisse.
-            </p>
-          </div>
-        ) : (
+      {/* Liste Liquid Glass (maquette Flux & Caisse) ou Tableau */}
+      {filtered.length === 0 ? (
+        <div className="zemoap-glass rounded-3xl p-10 text-center">
+          <p className="text-xs text-[#434655]">
+            Aucun mouvement d’argent manuel enregistré. Les encaissements de ventes et la pub Ads
+            s’ajoutent automatiquement à votre caisse.
+          </p>
+        </div>
+      ) : viewMode === 'list' ? (
+        <section
+          aria-label="Historique des mouvements de caisse"
+          className="rounded-3xl zemoap-glass divide-y divide-slate-200/60 overflow-hidden"
+        >
+          {filtered.map((cf) => {
+            const isIn = cf.direction === 'in';
+            const catMeta = CASH_CATEGORY_META[cf.category];
+            return (
+              <div
+                key={cf.id}
+                className="flex items-center justify-between gap-4 p-4 sm:p-5 hover:bg-white/55 transition-colors"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                      isIn
+                        ? 'bg-[#DCFCE7] text-[#14532D]'
+                        : 'bg-[#FFDAD6] text-[#93000A]'
+                    }`}
+                  >
+                    {isIn ? (
+                      <ArrowDownLeft className="w-4 h-4" />
+                    ) : (
+                      <ArrowUpRight className="w-4 h-4" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-base font-semibold text-[#1A1B23] truncate">
+                      {cf.label}
+                    </p>
+                    <p className="text-xs text-[#434655] truncate">
+                      {formatDateFR(cf.flowDate)} · {cf.paymentMethod} ·{' '}
+                      {catMeta?.label || cf.category}
+                      {cf.productId ? ` · ${productNameMap.get(cf.productId) || 'Produit'}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`text-sm sm:text-base font-semibold font-mono-num tabular-nums ${
+                      isIn ? 'text-[#15803D]' : 'text-[#BA1A1A]'
+                    }`}
+                  >
+                    {isIn ? '+' : '−'}
+                    {formatFCFA(cf.amount)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(cf)}
+                    title="Modifier"
+                    className="p-2 rounded-xl text-slate-500 hover:text-[#1A1B23] hover:bg-slate-100 cursor-pointer"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteCashFlow(cf.id)}
+                    title="Supprimer"
+                    className="p-2 rounded-xl text-slate-500 hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/60 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      ) : (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -358,15 +471,15 @@ export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modal Mouvement d'Argent */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/40 backdrop-blur-sm zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
+            className="w-full max-w-lg bg-white/95 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

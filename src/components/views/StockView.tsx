@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Edit2, Eye, Plus, Search, Trash2, X } from 'lucide-react';
+import { Edit2, Eye, LayoutGrid, Plus, Search, Table2, Trash2, X } from 'lucide-react';
 import { useZemoap } from '../../context/ZemoapContext';
 import type { ComputedProduct, Origin } from '../../types/zemoap';
 import { formatFCFA, ORIGINS, PRODUCT_CATEGORIES } from '../../utils/calculations';
@@ -48,6 +48,7 @@ export function StockView({
   const [search, setSearch] = useState('');
   const [originFilter, setOriginFilter] = useState<string>('ALL');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -161,16 +162,16 @@ export function StockView({
       {!hidePeriodBar && <PeriodFilterBar />}
 
       {/* En-tête filtres & ajout */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
+      <div className="zemoap-glass rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-pad">
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
           <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Référence, nom ou catégorie..."
-              className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-slate-400"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full focus:outline-none focus:bg-white focus:border-slate-400"
             />
           </div>
 
@@ -179,7 +180,7 @@ export function StockView({
               value={originFilter}
               onChange={(e) => setOriginFilter(e.target.value)}
               aria-label="Filtrer par provenance"
-              className="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+              className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
             >
               <option value="ALL">Toutes provenances</option>
               {ORIGINS.map((o) => (
@@ -193,7 +194,7 @@ export function StockView({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filtrer par statut stock"
-              className="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+              className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
             >
               <option value="ALL">Tous statuts</option>
               <option value="En stock">En stock</option>
@@ -203,40 +204,69 @@ export function StockView({
           </div>
         </div>
 
-        {!hideCreateButton && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
-            style={{ backgroundColor: 'var(--brand-primary)' }}
-          >
-            <Plus className="w-4 h-4" />
-            Nouveau produit
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2.5 justify-between md:justify-end">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/80 rounded-full">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'cards'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              Cartes
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              Tableau
+            </button>
+          </div>
+
+          {!hideCreateButton && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
+              style={{ backgroundColor: 'var(--brand-primary)' }}
+            >
+              <Plus className="w-4 h-4" />
+              Nouveau produit
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Résumé Stock & Marges */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 zemoap-grid-gap">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs text-slate-500">Stock disponible</div>
-          <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs text-[#434655]">Articles & unités</div>
+          <div className="text-lg font-bold font-mono-num text-[#1A1B23] mt-1">
             {filtered.length} articles · {totals.units} u
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs text-slate-500">Valeur stock rendu</div>
-          <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs text-[#434655]">Valeur stock rendu</div>
+          <div className="text-lg font-bold font-mono-num text-[#1A1B23] mt-1">
             {formatFCFA(totals.stockValue)}
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs text-slate-500">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs text-[#434655]">
             Marge période ({totals.periodSold} u vendues)
           </div>
           <div
             className={`text-lg font-bold font-mono-num mt-1 ${
-              totals.periodMargin >= 0 ? 'text-emerald-700' : 'text-rose-600'
+              totals.periodMargin >= 0 ? 'text-[#15803D]' : 'text-[#BA1A1A]'
             }`}
           >
             {formatFCFA(totals.periodMargin)}
@@ -244,26 +274,125 @@ export function StockView({
         </div>
       </div>
 
-      {/* Tableau catalogue complet */}
-      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
-        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Cliquez sur une ligne pour consulter la fiche produit.</span>
+      {/* Catalogue : Grille Cartes (maquette) ou Tableau complet */}
+      {filtered.length === 0 ? (
+        <div className="zemoap-glass rounded-3xl p-10 text-center space-y-3">
+          <p className="text-sm text-[#434655]">Aucun produit trouvé dans votre catalogue.</p>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white cursor-pointer zemoap-btn-primary"
+            style={{ backgroundColor: 'var(--brand-primary)' }}
+          >
+            <Plus className="w-4 h-4" />
+            Créer un produit
+          </button>
         </div>
+      ) : viewMode === 'cards' ? (
+        <section
+          aria-label="Liste des produits en stock"
+          className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch zemoap-grid-gap"
+        >
+          {filtered.map((p) => {
+            const ps = periodStatMap.get(p.id);
+            const periodMargin = ps?.grossMargin ?? 0;
+            const badgeClasses =
+              p.stockStatus === 'En stock'
+                ? 'bg-[#DCFCE7] text-[#14532D]'
+                : p.stockStatus === 'Stock faible'
+                  ? 'bg-[#FEF3C7] text-[#78350F]'
+                  : 'bg-[#FFDAD6] text-[#93000A]';
+            const statusLabel = p.stockStatus === 'En stock' ? 'Disponible' : p.stockStatus;
 
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center space-y-3">
-            <p className="text-sm text-slate-600">Aucun produit trouvé dans votre catalogue.</p>
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer zemoap-btn-primary"
-              style={{ backgroundColor: 'var(--brand-primary)' }}
-            >
-              <Plus className="w-4 h-4" />
-              Créer un produit
-            </button>
+            return (
+              <article
+                key={p.id}
+                onClick={() => onInspectProduct(p.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onInspectProduct(p.id);
+                  }
+                }}
+                className="h-full rounded-3xl zemoap-glass p-6 zemoap-card-pad flex flex-col justify-between gap-4 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+              >
+                <header className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-base sm:text-lg font-semibold text-[#1A1B23] truncate">
+                      {p.reference} — {p.name}
+                    </h2>
+                    <p className="text-xs text-[#434655] mt-1">
+                      {p.origin} · {p.category}
+                      {p.inTransitQty > 0 ? ` · ${p.inTransitQty} en transit` : ''}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 ${badgeClasses}`}
+                  >
+                    {statusLabel}
+                  </span>
+                </header>
+
+                <div className="flex items-end justify-between gap-3 pt-3 border-t border-slate-200/60">
+                  <div className="min-w-0">
+                    <p className="text-xs text-[#434655]">
+                      {p.availableStock} unités restantes · Coût u.{' '}
+                      {formatFCFA(p.weightedAvgLandedCost)}
+                    </p>
+                    <p className="text-lg font-bold font-mono-num tabular-nums text-[#1A1B23] mt-1">
+                      {formatFCFA(p.stockValue)}
+                    </p>
+                    <p
+                      className={`text-[11px] font-mono-num font-semibold mt-0.5 ${
+                        periodMargin >= 0 ? 'text-[#15803D]' : 'text-[#BA1A1A]'
+                      }`}
+                    >
+                      Marge std {formatFCFA(p.standardUnitMargin)}/u · Période{' '}
+                      {formatFCFA(periodMargin)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onInspectProduct(p.id);
+                      }}
+                      title="Voir la fiche produit"
+                      className="px-3 py-2 rounded-xl bg-slate-100/80 text-[#1A1B23] text-xs font-semibold hover:bg-slate-200/80 cursor-pointer"
+                    >
+                      Fiche
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => openEdit(p, e)}
+                      title="Modifier"
+                      className="p-2 rounded-xl text-slate-500 hover:text-[#1A1B23] hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDelete(p, e)}
+                      title="Supprimer"
+                      className="p-2 rounded-xl text-slate-500 hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/60 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      ) : (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/60 flex items-center justify-between text-xs text-[#434655]">
+            <span>Cliquez sur une ligne pour consulter la fiche produit.</span>
           </div>
-        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -396,15 +525,15 @@ export function StockView({
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modal Création / Édition Produit */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45 zemoap-modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/40 backdrop-blur-sm zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
+            className="w-full max-w-lg bg-white/95 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

@@ -3,8 +3,9 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Edit2,
-  Package,
+  List,
   Plus,
+  Table2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ interface ProductMovementsViewProps {
   preselectedAction?: { kind: 'entry' | 'exit'; productId?: string } | null;
   onConsumePreselect?: () => void;
   hidePeriodBar?: boolean;
+  createExitSignal?: number;
 }
 
 type MovementTab = 'ALL' | 'ENTRY' | 'EXIT';
@@ -59,6 +61,7 @@ export function ProductMovementsView({
   preselectedAction,
   onConsumePreselect,
   hidePeriodBar = false,
+  createExitSignal = 0,
 }: ProductMovementsViewProps) {
   const {
     products,
@@ -75,6 +78,7 @@ export function ProductMovementsView({
   } = useZemoap();
 
   const [tab, setTab] = useState<MovementTab>('ALL');
+  const [viewMode, setViewMode] = useState<'list' | 'table'>('list');
   const [productFilter, setProductFilter] = useState<string>('ALL');
   const [originFilter, setOriginFilter] = useState<string>('ALL');
   const [exitTypeFilter, setExitTypeFilter] = useState<string>('ALL');
@@ -157,6 +161,13 @@ export function ProductMovementsView({
     }
     onConsumePreselect?.();
   }, [preselectedAction, products, today, computedEntries.length, onConsumePreselect]);
+
+  useEffect(() => {
+    if (createExitSignal > 0 && products.length > 0) {
+      openCreateExit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createExitSignal]);
 
   const visibleEntries = useMemo(() => {
     return [...filteredEntries]
@@ -371,46 +382,46 @@ export function ProductMovementsView({
 
       {/* Statistiques de la période */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Entrées produits</div>
-          <div className="text-xl font-extrabold font-mono-num text-emerald-700 mt-1">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Entrées produits</div>
+          <div className="text-xl font-bold font-mono-num text-[#15803D] mt-1">
             +{stats.entriesQty} u
           </div>
-          <div className="text-[11px] font-normal text-slate-400 mt-0.5 font-mono-num">
+          <div className="text-[11px] text-[#434655] mt-0.5 font-mono-num">
             Valorisation {formatFCFA(stats.entriesLanded)}
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Sorties / Ventes</div>
-          <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Sorties / Ventes</div>
+          <div className="text-xl font-bold font-mono-num text-[#1A1B23] mt-1">
             −{stats.exitsTotalQty} u
           </div>
-          <div className="text-[11px] font-normal text-slate-400 mt-0.5 font-mono-num">
+          <div className="text-[11px] text-[#434655] mt-0.5 font-mono-num">
             {stats.soldQty} vendues · {stats.lossQty} perte(s)/don(s)
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">CA Net & Remises</div>
-          <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">CA Net & Remises</div>
+          <div className="text-xl font-bold font-mono-num text-[#1A1B23] mt-1">
             {formatFCFA(stats.netRevenue)}
           </div>
-          <div className="text-[11px] font-normal text-amber-700 mt-0.5 font-mono-num">
+          <div className="text-[11px] text-[#B45309] mt-0.5 font-mono-num">
             Remises : {formatFCFA(stats.discounts)}
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
-          <div className="text-xs font-medium text-slate-500">Marge Brute</div>
+        <div className="zemoap-glass rounded-3xl p-4 sm:p-5 zemoap-card-pad">
+          <div className="text-xs font-medium text-[#434655]">Marge Brute</div>
           <div
-            className={`text-xl font-extrabold font-mono-num mt-1 ${
-              stats.grossMargin >= 0 ? 'text-emerald-700' : 'text-rose-600'
+            className={`text-xl font-bold font-mono-num mt-1 ${
+              stats.grossMargin >= 0 ? 'text-[#15803D]' : 'text-[#BA1A1A]'
             }`}
           >
             {formatFCFA(stats.grossMargin)}
           </div>
-          <div className="text-[11px] font-normal text-slate-500 mt-0.5 font-mono-num">
+          <div className="text-[11px] text-[#434655] mt-0.5 font-mono-num">
             Variation nette : {stats.netUnitDelta >= 0 ? '+' : ''}
             {stats.netUnitDelta} u
           </div>
@@ -418,9 +429,9 @@ export function ProductMovementsView({
       </div>
 
       {/* Barre d'onglets, filtres & actions */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
+      <div className="zemoap-glass rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3.5 zemoap-card-pad">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100/80 rounded-full">
             {(
               [
                 { key: 'ALL', label: `Tout (${unifiedRows.length})` },
@@ -432,10 +443,15 @@ export function ProductMovementsView({
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+                style={
                   tab === t.key
-                    ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
-                    : 'text-slate-600'
+                    ? { backgroundColor: 'var(--brand-primary)', color: '#ffffff' }
+                    : undefined
+                }
+                className={`px-3.5 py-1.5 text-xs rounded-full cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+                  tab === t.key
+                    ? 'is-active shadow-xs font-semibold'
+                    : 'text-[#434655] font-medium'
                 }`}
               >
                 {t.label}
@@ -447,7 +463,7 @@ export function ProductMovementsView({
             value={productFilter}
             onChange={(e) => setProductFilter(e.target.value)}
             aria-label="Filtrer par produit"
-            className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
           >
             <option value="ALL">Tous produits</option>
             {products.map((p) => (
@@ -462,7 +478,7 @@ export function ProductMovementsView({
               value={originFilter}
               onChange={(e) => setOriginFilter(e.target.value)}
               aria-label="Filtrer par provenance"
-              className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+              className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
             >
               <option value="ALL">Toutes provenances</option>
               {ORIGINS.map((o) => (
@@ -479,7 +495,7 @@ export function ProductMovementsView({
                 value={exitTypeFilter}
                 onChange={(e) => setExitTypeFilter(e.target.value)}
                 aria-label="Filtrer par type de sortie"
-                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+                className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
               >
                 <option value="ALL">Tous types de sortie</option>
                 {(Object.keys(EXIT_TYPE_META) as ExitType[]).map((k) => (
@@ -493,7 +509,7 @@ export function ProductMovementsView({
                 value={channelFilter}
                 onChange={(e) => setChannelFilter(e.target.value)}
                 aria-label="Filtrer par canal"
-                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+                className="px-3.5 py-2 text-xs bg-white/80 border border-slate-200/80 rounded-full text-[#1A1B23] cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
               >
                 <option value="ALL">Tous canaux</option>
                 {SALES_CHANNELS.map((c) => (
@@ -506,34 +522,212 @@ export function ProductMovementsView({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100/80 rounded-full">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+              Liste
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-full cursor-pointer transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#1A1B23] shadow-xs font-semibold'
+                  : 'text-[#434655] font-medium'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              Tableau
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={openCreateEntry}
             disabled={products.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-800 text-xs font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl border border-slate-200/80 bg-white/85 text-[#1A1B23] text-xs font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-secondary"
           >
-            <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
-            Nouvelle entrée produit
+            <ArrowDownLeft className="w-3.5 h-3.5 text-[#15803D]" />
+            Entrée produit
           </button>
           <button
             type="button"
             onClick={openCreateExit}
             disabled={products.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" />
-            Nouvelle sortie / vente
+            Nouvelle sortie
           </button>
         </div>
       </div>
 
+      {/* Vue Liste Liquid Glass (maquette Flux & Caisse) */}
+      {viewMode === 'list' && (
+        <section
+          aria-label="Historique des mouvements de produits"
+          className="rounded-3xl zemoap-glass divide-y divide-slate-200/60 overflow-hidden"
+        >
+          {((tab === 'ALL' && unifiedRows.length === 0) ||
+            (tab === 'ENTRY' && visibleEntries.length === 0) ||
+            (tab === 'EXIT' && visibleExits.length === 0)) ? (
+            <div className="p-10 text-center text-xs text-[#434655]">
+              Aucun mouvement de produit sur cette période.
+            </div>
+          ) : (
+            (tab === 'ALL'
+              ? unifiedRows
+              : tab === 'ENTRY'
+                ? visibleEntries.map((e) => ({
+                    kind: 'entry' as const,
+                    date: e.receiptDate,
+                    id: `en-${e.id}`,
+                    data: e,
+                  }))
+                : visibleExits.map((x) => ({
+                    kind: 'exit' as const,
+                    date: x.saleDate,
+                    id: `ex-${x.id}`,
+                    data: x,
+                  }))
+            ).map((row) => {
+              if (row.kind === 'entry') {
+                const en = row.data;
+                return (
+                  <div
+                    key={row.id}
+                    className="flex items-center justify-between gap-4 p-4 sm:p-5 hover:bg-white/55 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span className="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#14532D] flex items-center justify-center shrink-0">
+                        <ArrowDownLeft className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm sm:text-base font-semibold text-[#1A1B23] truncate">
+                          Entrée · {en.productName}
+                        </p>
+                        <p className="text-xs text-[#434655] truncate">
+                          {formatDateFR(en.receiptDate)} · +{en.quantity} u · Lot {en.lotNumber} ({en.origin})
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="text-right">
+                        <p className="text-sm sm:text-base font-semibold font-mono-num tabular-nums text-[#1A1B23]">
+                          {formatFCFA(en.totalLandedCost)}
+                        </p>
+                        <p className="text-[11px] font-mono-num text-[#434655]">
+                          {formatFCFA(en.unitLandedCost)}/u
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => openEditEntry(en)}
+                        title="Modifier l'entrée"
+                        className="p-2 rounded-xl text-slate-500 hover:text-[#1A1B23] hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteEntry(en.id)}
+                        title="Supprimer l'entrée"
+                        className="p-2 rounded-xl text-slate-500 hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/60 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              const ex = row.data;
+              const meta = EXIT_TYPE_META[ex.exitType];
+              return (
+                <div
+                  key={row.id}
+                  className="flex items-center justify-between gap-4 p-4 sm:p-5 hover:bg-white/55 transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span
+                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                        ex.isSale
+                          ? 'bg-[#DCFCE7] text-[#14532D]'
+                          : 'bg-[#FFDAD6] text-[#93000A]'
+                      }`}
+                    >
+                      {ex.isSale ? (
+                        <ArrowDownLeft className="w-4 h-4" />
+                      ) : (
+                        <ArrowUpRight className="w-4 h-4" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm sm:text-base font-semibold text-[#1A1B23] truncate">
+                        {ex.isSale ? 'Vente' : meta?.shortLabel || 'Sortie'} · {ex.productName}
+                      </p>
+                      <p className="text-xs text-[#434655] truncate">
+                        {formatDateFR(ex.saleDate)} · −{ex.quantity} u · {ex.channel}
+                        {ex.customerName ? ` (${ex.customerName})` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
+                      <p
+                        className={`text-sm sm:text-base font-semibold font-mono-num tabular-nums ${
+                          ex.isSale ? 'text-[#15803D]' : 'text-[#BA1A1A]'
+                        }`}
+                      >
+                        {ex.isSale ? `+${formatFCFA(ex.netRevenue)}` : `−${formatFCFA(ex.lossCost)}`}
+                      </p>
+                      {ex.isSale && (
+                        <p className="text-[11px] font-mono-num text-[#434655]">
+                          Marge {formatFCFA(ex.grossMargin)}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openEditExit(ex)}
+                      title="Modifier la sortie"
+                      className="p-2 rounded-xl text-slate-500 hover:text-[#1A1B23] hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteExit(ex.id)}
+                      title="Supprimer la sortie"
+                      className="p-2 rounded-xl text-slate-500 hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/60 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </section>
+      )}
+
       {/* Tableau unifié (Tout) */}
-      {tab === 'ALL' && (
-        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
+      {viewMode === 'table' && tab === 'ALL' && (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
           {unifiedRows.length === 0 ? (
-            <div className="p-10 text-center text-xs font-light text-slate-500">
+            <div className="p-10 text-center text-xs text-[#434655]">
               Aucun mouvement de produit sur cette période.
             </div>
           ) : (
@@ -684,10 +878,10 @@ export function ProductMovementsView({
       )}
 
       {/* Vue détaillée Entrées */}
-      {tab === 'ENTRY' && (
-        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
+      {viewMode === 'table' && tab === 'ENTRY' && (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
           {visibleEntries.length === 0 ? (
-            <div className="p-10 text-center text-xs font-light text-slate-500">
+            <div className="p-10 text-center text-xs text-[#434655]">
               Aucune entrée de produit sur cette période.
             </div>
           ) : (
@@ -765,10 +959,10 @@ export function ProductMovementsView({
       )}
 
       {/* Vue détaillée Sorties */}
-      {tab === 'EXIT' && (
-        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
+      {viewMode === 'table' && tab === 'EXIT' && (
+        <div className="zemoap-glass rounded-3xl overflow-hidden">
           {visibleExits.length === 0 ? (
-            <div className="p-10 text-center text-xs font-light text-slate-500">
+            <div className="p-10 text-center text-xs text-[#434655]">
               Aucune sortie de produit sur cette période.
             </div>
           ) : (
@@ -864,10 +1058,10 @@ export function ProductMovementsView({
 
       {/* Modal Entrée de produit */}
       {entryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/40 backdrop-blur-sm zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmitEntry}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
+            className="w-full max-w-lg bg-white/95 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -1086,10 +1280,10 @@ export function ProductMovementsView({
 
       {/* Modal Sortie / Vente de produit */}
       {exitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/40 backdrop-blur-sm zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmitExit}
-            className="w-full max-w-xl bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl zemoap-modal-panel"
+            className="w-full max-w-xl bg-white/95 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
