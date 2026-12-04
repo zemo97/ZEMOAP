@@ -8,14 +8,11 @@ import { AuthGate } from './components/AuthGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LayoutShell } from './components/LayoutShell';
 import { ProductDetailDrawer } from './components/ProductDetailDrawer';
-import { AdsView } from './components/views/AdsView';
-import { CashFlowsView } from './components/views/CashFlowsView';
 import { DashboardView } from './components/views/DashboardView';
-import { ProductMovementsView } from './components/views/ProductMovementsView';
+import { FlowsCashView } from './components/views/FlowsCashView';
 import { ReportsView } from './components/views/ReportsView';
 import { SettingsView } from './components/views/SettingsView';
-import { StockView } from './components/views/StockView';
-import { TransitView } from './components/views/TransitView';
+import { StockTransitView } from './components/views/StockTransitView';
 import { useZemoap, ZemoapProvider } from './context/ZemoapContext';
 import type { AppView } from './types/zemoap';
 
@@ -62,18 +59,23 @@ function ZemoapWorkspace() {
             }}
           />
         )}
-        {activeView === 'stock' && (
-          <StockView onInspectProduct={(id) => setInspectedProductId(id)} />
+        {(activeView === 'stock' || activeView === 'transit') && (
+          <StockTransitView
+            activeTab={activeView}
+            onChangeTab={setActiveView}
+            onInspectProduct={(id) => setInspectedProductId(id)}
+          />
         )}
-        {activeView === 'transit' && <TransitView />}
-        {activeView === 'movements' && (
-          <ProductMovementsView
+        {(activeView === 'movements' ||
+          activeView === 'cashflows' ||
+          activeView === 'ads') && (
+          <FlowsCashView
+            activeTab={activeView}
+            onChangeTab={setActiveView}
             preselectedAction={preselectMovement}
             onConsumePreselect={() => setPreselectMovement(null)}
           />
         )}
-        {activeView === 'cashflows' && <CashFlowsView />}
-        {activeView === 'ads' && <AdsView />}
         {activeView === 'reports' && (
           <ReportsView onInspectProduct={(id) => setInspectedProductId(id)} />
         )}

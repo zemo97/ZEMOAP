@@ -1,17 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
   BarChart3,
   Bell,
   Boxes,
   CalendarRange,
+  ChevronDown,
   LogOut,
-  Megaphone,
   Search,
   Settings,
-  Truck,
   Undo2,
-  Wallet,
 } from 'lucide-react';
 import { useZemoap } from '../context/ZemoapContext';
 import type { AppView } from '../types/zemoap';
@@ -26,13 +24,13 @@ interface LayoutShellProps {
 
 const VIEW_TITLES: Record<AppView, string> = {
   dashboard: 'Tableau de bord',
-  stock: 'Stock & Catalogue produits',
-  transit: 'Commandes en cours (Transit)',
-  movements: 'Entrées & Sorties de produits',
-  cashflows: "Entrées & Sorties d'argent (Caisse)",
-  ads: 'Publicité Ads (FCFA)',
-  reports: 'Rapports & Export PDF',
-  settings: 'Paramètres, Thème & Sécurité',
+  stock: 'Stock & Transit',
+  transit: 'Stock & Transit',
+  movements: 'Flux & Caisse',
+  cashflows: 'Flux & Caisse',
+  ads: 'Flux & Caisse',
+  reports: 'Rapports',
+  settings: 'Paramètres',
 };
 
 export function LayoutShell({
@@ -54,7 +52,19 @@ export function LayoutShell({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [undoBusy, setUndoBusy] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAlertsOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const arrivedWaiting = useMemo(
     () => computedTransit.filter((t) => t.status === 'ARRIVÉ'),
@@ -96,22 +106,38 @@ export function LayoutShell({
     id: AppView;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
+    isActive: boolean;
     badge?: number;
   }> = [
-    { id: 'dashboard', label: 'Tableau de bord', icon: BarChart3 },
-    { id: 'stock', label: 'Stock & Produits', icon: Boxes },
     {
-      id: 'transit',
-      label: 'Transit',
-      icon: Truck,
+      id: 'dashboard',
+      label: 'Dashboard',
+      icon: BarChart3,
+      isActive: activeView === 'dashboard',
+    },
+    {
+      id: 'stock',
+      label: 'Stock & Transit',
+      icon: Boxes,
+      isActive: activeView === 'stock' || activeView === 'transit',
       badge: arrivedWaiting.length > 0 ? arrivedWaiting.length : undefined,
     },
-    { id: 'movements', label: 'Entrées & Sorties', icon: ArrowLeftRight },
-    { id: 'cashflows', label: 'Caisse', icon: Wallet },
-    { id: 'ads', label: 'Publicité Ads', icon: Megaphone },
-    { id: 'reports', label: 'Rapports', icon: CalendarRange },
-    { id: 'settings', label: 'Paramètres', icon: Settings },
+    {
+      id: 'movements',
+      label: 'Flux & Caisse',
+      icon: ArrowLeftRight,
+      isActive:
+        activeView === 'movements' || activeView === 'cashflows' || activeView === 'ads',
+    },
+    {
+      id: 'reports',
+      label: 'Rapports',
+      icon: CalendarRange,
+      isActive: activeView === 'reports',
+    },
   ];
+
+  const storeInitial = (profile?.storeName || 'Z').slice(0, 1).toUpperCase();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -135,7 +161,7 @@ export function LayoutShell({
                 className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0 transition-transform duration-150 group-hover:scale-105 shadow-xs"
                 style={{ backgroundColor: 'var(--brand-primary)' }}
               >
-                {(profile?.storeName || 'Z').slice(0, 1).toUpperCase()}
+                {storeInitial}
               </div>
             )}
           </button>
@@ -212,7 +238,10 @@ export function LayoutShell({
           <div className="relative">
             <button
               type="button"
-              onClick={() => setAlertsOpen((o) => !o)}
+              onClick={() => {
+                setProfileOpen(false);
+                setAlertsOpen((o) => !o);
+              }}
               className="relative p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)] hover:text-[var(--brand-primary)] cursor-pointer zemoap-icon-btn"
               aria-label="Alertes stock et transit"
             >
@@ -300,37 +329,127 @@ export function LayoutShell({
             )}
           </div>
 
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-            {user?.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={profile?.ownerName || 'Profil'}
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-full object-cover border border-slate-200"
-              />
-            ) : (
-              <div
-                className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                style={{ backgroundColor: 'var(--brand-secondary)' }}
-              >
-                {(profile?.ownerName || 'U').slice(0, 1).toUpperCase()}
-              </div>
-            )}
-            <div className="hidden sm:block text-left max-w-[130px]">
-              <div className="text-xs font-semibold text-slate-900 truncate">
-                {profile?.ownerName || user?.displayName || 'Gérant'}
-              </div>
-              <div className="text-[11px] font-light text-slate-500 truncate">{user?.email}</div>
-            </div>
+          {/* Bouton Profil minimaliste en haut à droite */}
+          <div className="relative pl-1.5 sm:pl-2 border-l border-slate-200/80">
             <button
               type="button"
-              onClick={logout}
-              title="Se déconnecter"
-              aria-label="Se déconnecter"
-              className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer zemoap-icon-btn"
+              onClick={() => {
+                setAlertsOpen(false);
+                setProfileOpen((o) => !o);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              aria-label="Profil de la boutique"
+              className={`inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border transition-colors cursor-pointer ${
+                profileOpen || activeView === 'settings'
+                  ? 'bg-[var(--brand-primary-tint)] border-[var(--brand-primary-border)]'
+                  : 'bg-white border-slate-200/90 hover:bg-slate-50 hover:border-slate-300'
+              }`}
             >
-              <LogOut className="w-4 h-4" />
+              {profile?.logoDataUrl ? (
+                <img
+                  src={profile.logoDataUrl}
+                  alt={profile.storeName || 'Logo boutique'}
+                  className="w-7 h-7 rounded-full object-contain border border-slate-200/70 bg-white p-0.5 shrink-0"
+                />
+              ) : (
+                <div
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                  style={{ backgroundColor: 'var(--brand-secondary)' }}
+                >
+                  {storeInitial}
+                </div>
+              )}
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-150 shrink-0 ${
+                  profileOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
+
+            {profileOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setProfileOpen(false)}
+                  aria-hidden="true"
+                />
+                <div
+                  role="menu"
+                  aria-label="Menu profil de la boutique"
+                  className="absolute right-0 mt-2 w-[min(17.5rem,calc(100vw-48px))] bg-white border border-slate-200 rounded-2xl shadow-xl z-40 overflow-hidden"
+                >
+                  <div className="px-4 py-3.5 bg-slate-50/75 border-b border-slate-100 space-y-2.5">
+                    <div className="text-[11px] font-medium text-slate-400">
+                      Profil de la boutique
+                    </div>
+                    <div className="flex items-center gap-3 min-w-0">
+                      {profile?.logoDataUrl ? (
+                        <img
+                          src={profile.logoDataUrl}
+                          alt={profile.storeName || 'Logo boutique'}
+                          className="w-10 h-10 rounded-xl object-contain border border-slate-200/80 bg-white p-0.5 shrink-0"
+                        />
+                      ) : (
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0"
+                          style={{ backgroundColor: 'var(--brand-primary)' }}
+                        >
+                          {storeInitial}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900 truncate">
+                          {profile?.storeName || 'ZEMOAP'}
+                        </div>
+                        <div className="text-xs font-medium text-slate-600 truncate">
+                          {profile?.ownerName || user?.displayName || 'Gérant'}
+                        </div>
+                        {user?.email && (
+                          <div className="text-[11px] font-light text-slate-400 truncate">
+                            {user.email}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-1.5 space-y-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        onNavigate('settings');
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                        activeView === 'settings'
+                          ? 'bg-[var(--brand-primary-tint)] text-[var(--brand-primary)] font-semibold'
+                          : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Settings className="w-4 h-4 shrink-0" />
+                      <span>Paramètres</span>
+                    </button>
+
+                    <div className="my-1 border-t border-slate-100" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        logout();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>Se déconnecter</span>
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -340,16 +459,16 @@ export function LayoutShell({
         {children}
       </main>
 
-      {/* Dock flottant Liquid Glass (inspiré macOS) */}
+      {/* Dock flottant Liquid Glass minimaliste (4 rubriques essentielles) */}
       <div className="fixed bottom-4 sm:bottom-6 left-4 right-4 z-40 flex justify-center pointer-events-none zemoap-dock-wrap">
         <nav
           aria-label="Navigation principale"
-          className="zemoap-dock pointer-events-auto max-w-full overflow-x-auto sm:overflow-visible zemoap-no-scrollbar px-3 py-2.5 sm:px-4 sm:py-2.5"
+          className="zemoap-dock pointer-events-auto max-w-full overflow-x-auto sm:overflow-visible zemoap-no-scrollbar px-4 py-2.5 sm:px-5 sm:py-2.5"
         >
-          <div className="flex items-center justify-start gap-2 sm:gap-2.5 w-max">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 w-max">
             {dockItems.map((item) => {
               const Icon = item.icon;
-              const isActive = activeView === item.id;
+              const isActive = item.isActive;
               return (
                 <div key={item.id} className="relative group flex flex-col items-center shrink-0">
                   {/* Info-bulle desktop au survol */}
@@ -365,7 +484,7 @@ export function LayoutShell({
                     onClick={() => onNavigate(item.id)}
                     aria-label={item.label}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`zemoap-dock-item relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center cursor-pointer active:scale-95 ${
+                    className={`zemoap-dock-item relative w-11 h-11 rounded-2xl flex items-center justify-center cursor-pointer active:scale-95 ${
                       isActive
                         ? 'text-white shadow-md'
                         : 'bg-slate-900/[0.04] text-slate-700 hover:bg-white/90 hover:text-[var(--brand-primary)] hover:shadow-sm'
@@ -379,7 +498,7 @@ export function LayoutShell({
                         : undefined
                     }
                   >
-                    <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" />
+                    <Icon className="w-5 h-5 shrink-0" />
                     {item.badge !== undefined && (
                       <span
                         className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold font-mono-num flex items-center justify-center shadow-xs ${

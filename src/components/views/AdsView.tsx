@@ -21,7 +21,11 @@ interface AdFormState {
   notes: string;
 }
 
-export function AdsView() {
+interface AdsViewProps {
+  hidePeriodBar?: boolean;
+}
+
+export function AdsView({ hidePeriodBar = false }: AdsViewProps = {}) {
   const { products, filteredAds, addAdSpend, updateAdSpend, deleteAdSpend } = useZemoap();
 
   const [platformFilter, setPlatformFilter] = useState<string>('ALL');
@@ -113,8 +117,8 @@ export function AdsView() {
   };
 
   return (
-    <div className="space-y-6">
-      <PeriodFilterBar />
+    <div className="space-y-6 zemoap-view-stack">
+      {!hidePeriodBar && <PeriodFilterBar />}
 
       {/* Cartes par plateforme */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">

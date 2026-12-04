@@ -24,6 +24,7 @@ import { PeriodFilterBar } from '../PeriodFilterBar';
 interface ProductMovementsViewProps {
   preselectedAction?: { kind: 'entry' | 'exit'; productId?: string } | null;
   onConsumePreselect?: () => void;
+  hidePeriodBar?: boolean;
 }
 
 type MovementTab = 'ALL' | 'ENTRY' | 'EXIT';
@@ -57,6 +58,7 @@ interface ExitFormState {
 export function ProductMovementsView({
   preselectedAction,
   onConsumePreselect,
+  hidePeriodBar = false,
 }: ProductMovementsViewProps) {
   const {
     products,
@@ -363,9 +365,9 @@ export function ProductMovementsView({
   const previewMargin = isSaleType ? previewNetCA - previewCOGS - exitFreeDelivNum : -previewCOGS;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 zemoap-view-stack">
       {/* Période personnalisable */}
-      <PeriodFilterBar />
+      {!hidePeriodBar && <PeriodFilterBar />}
 
       {/* Statistiques de la période */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">

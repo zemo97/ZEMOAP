@@ -1,9 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRightCircle, CheckCircle2, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { useZemoap } from '../../context/ZemoapContext';
 import type { ComputedTransitOrder, Origin } from '../../types/zemoap';
 import { addDaysISO, formatDateFR, formatFCFA, getTodayISO, ORIGINS } from '../../utils/calculations';
 import { PeriodFilterBar } from '../PeriodFilterBar';
+
+interface TransitViewProps {
+  hidePeriodBar?: boolean;
+  hideCreateButton?: boolean;
+  createSignal?: number;
+}
 
 interface TransitFormState {
   orderDate: string;
@@ -17,7 +23,11 @@ interface TransitFormState {
   notes: string;
 }
 
-export function TransitView() {
+export function TransitView({
+  hidePeriodBar = false,
+  hideCreateButton = false,
+  createSignal = 0,
+}: TransitViewProps = {}) {
   const {
     products,
     filteredTransit,
@@ -75,6 +85,13 @@ export function TransitView() {
     });
     setModalOpen(true);
   };
+
+  useEffect(() => {
+    if (createSignal > 0 && products.length > 0) {
+      openCreate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
 
   const openEdit = (t: ComputedTransitOrder) => {
     setEditingId(t.id);
@@ -136,8 +153,8 @@ export function TransitView() {
     (Number(form.quantity) || 0) > 0 ? previewTotal / (Number(form.quantity) || 1) : 0;
 
   return (
-    <div className="space-y-6">
-      <PeriodFilterBar />
+    <div className="space-y-6 zemoap-view-stack">
+      {!hidePeriodBar && <PeriodFilterBar />}
 
       {/* KPIs Transit */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 zemoap-grid-gap">
@@ -193,16 +210,18 @@ export function TransitView() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={openCreate}
-          disabled={products.length === 0}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
-          style={{ backgroundColor: 'var(--brand-primary)' }}
-        >
-          <Plus className="w-4 h-4" />
-          Nouvelle commande transit
-        </button>
+        {!hideCreateButton && (
+          <button
+            type="button"
+            onClick={openCreate}
+            disabled={products.length === 0}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
+            style={{ backgroundColor: 'var(--brand-primary)' }}
+          >
+            <Plus className="w-4 h-4" />
+            Nouvelle commande transit
+          </button>
+        )}
       </div>
 
       {products.length === 0 && (

@@ -31,7 +31,11 @@ const OUT_CATEGORIES: CashCategory[] = [
 
 const IN_CATEGORIES: CashCategory[] = ['apport_caisse', 'remboursement', 'autre_entree'];
 
-export function CashFlowsView() {
+interface CashFlowsViewProps {
+  hidePeriodBar?: boolean;
+}
+
+export function CashFlowsView({ hidePeriodBar = false }: CashFlowsViewProps = {}) {
   const {
     products,
     filteredCash,
@@ -142,8 +146,8 @@ export function CashFlowsView() {
   const categoriesForDirection = form.direction === 'out' ? OUT_CATEGORIES : IN_CATEGORIES;
 
   return (
-    <div className="space-y-6">
-      <PeriodFilterBar />
+    <div className="space-y-6 zemoap-view-stack">
+      {!hidePeriodBar && <PeriodFilterBar />}
 
       {/* Cartes de distinction Flux d'Argent */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
