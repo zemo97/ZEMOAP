@@ -24,16 +24,16 @@ const SLIDES: CarouselSlide[] = [
     tagline: 'Suivez vos lots en transit depuis la Chine, le Nigeria ou le local.',
     icon: Ship,
     visual: (
-      <div className="flex items-center gap-2 text-[11px] font-medium text-[#e6d5b7]/90">
-        <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-[#e6d5b7]/90">
+        <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
           Expédié
         </span>
-        <span className="h-[1.5px] w-5 bg-[#f54f1b]/80 rounded-full" aria-hidden="true" />
-        <span className="px-2 py-0.5 rounded-md bg-[#f54f1b]/15 border border-[#f54f1b]/35 text-[#f7f2e8]">
+        <span className="h-[1.5px] w-4 bg-[#f54f1b]/80 rounded-full" aria-hidden="true" />
+        <span className="px-2.5 py-0.5 rounded-md bg-[#f54f1b]/18 border border-[#f54f1b]/40 text-[#f7f2e8]">
           En transit
         </span>
-        <span className="h-[1.5px] w-5 bg-[#e6d5b7]/30 rounded-full" aria-hidden="true" />
-        <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
+        <span className="h-[1.5px] w-4 bg-[#e6d5b7]/30 rounded-full" aria-hidden="true" />
+        <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
           Reçu Bénin
         </span>
       </div>
@@ -45,13 +45,13 @@ const SLIDES: CarouselSlide[] = [
     tagline: 'Prix d’achat, cargo, douane et pub calculés au franc près.',
     icon: TrendingUp,
     visual: (
-      <div className="flex items-center gap-3 text-[11px] font-mono-num">
-        <div className="px-2.5 py-1 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15 text-[#e6d5b7]">
+      <div className="flex items-center justify-center gap-2.5 text-[11px] font-mono-num">
+        <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15 text-[#e6d5b7]">
           Coût rendu u.
-        </div>
-        <div className="px-2.5 py-1 rounded-md bg-[#f54f1b]/15 border border-[#f54f1b]/35 text-[#f7f2e8] font-semibold">
+        </span>
+        <span className="px-2.5 py-0.5 rounded-md bg-[#f54f1b]/18 border border-[#f54f1b]/40 text-[#f7f2e8] font-semibold">
           + Bénéfice net
-        </div>
+        </span>
       </div>
     ),
   },
@@ -61,7 +61,7 @@ const SLIDES: CarouselSlide[] = [
     tagline: 'Espace privé isolé avec votre logo et vos propres couleurs.',
     icon: Palette,
     visual: (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-2">
         <span
           className="w-4 h-4 rounded-full ring-2 ring-white/20"
           style={{ backgroundColor: '#f54f1b' }}
@@ -77,7 +77,7 @@ const SLIDES: CarouselSlide[] = [
           style={{ backgroundColor: '#e6d5b7' }}
           aria-hidden="true"
         />
-        <span className="text-[11px] text-[#e6d5b7]/80 pl-1">Logo & thème sur mesure</span>
+        <span className="text-[11px] text-[#e6d5b7]/85 pl-1">Logo & thème sur mesure</span>
       </div>
     ),
   },
@@ -87,11 +87,11 @@ const SLIDES: CarouselSlide[] = [
     tagline: 'Enregistrez stock, ventes et trésorerie sans friction au quotidien.',
     icon: MousePointerClick,
     visual: (
-      <div className="flex items-center gap-2 text-[11px] text-[#e6d5b7]/90">
-        <span className="px-2.5 py-1 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
+      <div className="flex items-center justify-center gap-2 text-[11px] text-[#e6d5b7]/90">
+        <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
           1 clic · Stock
         </span>
-        <span className="px-2.5 py-1 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
+        <span className="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-[#e6d5b7]/15">
           1 clic · Caisse
         </span>
       </div>
@@ -148,11 +148,11 @@ export function LandingCarousel() {
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="rounded-2xl bg-white/[0.05] border border-[#e6d5b7]/18 p-4 sm:p-5 space-y-4 backdrop-blur-xs select-none"
+      className="w-full max-w-lg mx-auto md:mx-0 rounded-2xl bg-white/[0.05] border border-[#e6d5b7]/18 p-5 sm:p-6 space-y-4 backdrop-blur-xs select-none text-center zemoap-card-pad"
       aria-roledescription="carousel"
       aria-label="Aperçu des atouts ZEMOAP"
     >
-      <div className="min-h-[104px] sm:min-h-[110px] flex items-center overflow-hidden">
+      <div className="min-h-[126px] sm:min-h-[132px] flex items-center justify-center overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.id}
@@ -160,30 +160,31 @@ export function LandingCarousel() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction * -14 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full space-y-3"
+            className="w-full flex flex-col items-center text-center space-y-3"
           >
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#f54f1b]/18 border border-[#f54f1b]/35 flex items-center justify-center text-[#f54f1b] shrink-0 mt-0.5">
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 space-y-1">
-                <h2 className="text-sm sm:text-base font-semibold text-white leading-snug">
-                  {current.title}
-                </h2>
-                <p className="text-xs text-[#e6d5b7]/85 leading-relaxed line-clamp-2 sm:line-clamp-1">
-                  {current.tagline}
-                </p>
-              </div>
+            <div className="w-10 h-10 rounded-xl bg-[#f54f1b]/18 border border-[#f54f1b]/35 flex items-center justify-center text-[#f54f1b]">
+              <Icon className="w-4 h-4" />
             </div>
 
-            <div className="pl-12">{current.visual}</div>
+            <div className="space-y-1 max-w-md mx-auto">
+              <h2 className="text-sm sm:text-base font-semibold text-white leading-snug">
+                {current.title}
+              </h2>
+              <p className="text-xs text-[#e6d5b7]/85 leading-relaxed line-clamp-2 sm:line-clamp-1">
+                {current.tagline}
+              </p>
+            </div>
+
+            <div className="pt-0.5">{current.visual}</div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Contrôles discrets & pagination */}
-      <div className="flex items-center justify-between pt-2 border-t border-[#e6d5b7]/10">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Slides">
+      {/* Contrôles discrets & pagination centrée */}
+      <div className="grid grid-cols-3 items-center pt-3 border-t border-[#e6d5b7]/10">
+        <div />
+
+        <div className="flex items-center justify-center gap-1.5" role="tablist" aria-label="Slides">
           {SLIDES.map((slide, idx) => {
             const active = idx === index;
             return (
@@ -204,7 +205,7 @@ export function LandingCarousel() {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => goTo(index - 1)}

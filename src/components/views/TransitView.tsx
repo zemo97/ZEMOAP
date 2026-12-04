@@ -140,22 +140,22 @@ export function TransitView() {
       <PeriodFilterBar />
 
       {/* KPIs Transit */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Valeur totale en transit</div>
           <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
             {formatFCFA(summary.inTransitValue)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">Achats + frais cargo prévus</div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Unités en acheminement</div>
           <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
             {summary.inTransitUnits} u
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">En attente de réception</div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Arrivages prêts</div>
           <div
             className={`text-xl font-bold font-mono-num mt-1 ${
@@ -169,7 +169,7 @@ export function TransitView() {
       </div>
 
       {/* Barre d'actions */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
           {(
             [
@@ -206,7 +206,7 @@ export function TransitView() {
       </div>
 
       {products.length === 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 text-xs text-amber-800">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 text-xs text-amber-800 zemoap-card-pad">
           Créez d’abord un produit dans <strong>Stock & Produits</strong>.
         </div>
       )}
@@ -334,10 +334,10 @@ export function TransitView() {
 
       {/* Modal Commande en Transit */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45 zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -432,7 +432,7 @@ export function TransitView() {
               </select>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Quantité</label>
                 <input

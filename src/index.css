@@ -187,3 +187,86 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Dock flottant Liquid Glass */
+.zemoap-dock {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.07),
+    0 16px 38px -10px rgba(15, 23, 42, 0.22),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+}
+
+.zemoap-dock-item {
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .zemoap-dock-item:hover {
+    transform: translateY(-4px) scale(1.18);
+  }
+}
+
+.zemoap-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.zemoap-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Marges et respiration généreuses exclusivement sur mobile (<= 768px) */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .zemoap-page-container {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .zemoap-main-content {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    padding-top: 24px !important;
+    padding-bottom: 108px !important;
+  }
+
+  .zemoap-dock-wrap {
+    left: 24px !important;
+    right: 24px !important;
+  }
+
+  .zemoap-modal-backdrop {
+    padding: 24px !important;
+  }
+
+  .zemoap-modal-panel {
+    padding: 20px !important;
+  }
+
+  .zemoap-view-stack > :not(:last-child) {
+    margin-block-end: 20px !important;
+  }
+
+  .zemoap-grid-gap {
+    gap: 20px !important;
+  }
+
+  .zemoap-card-pad {
+    padding: 20px !important;
+  }
+}

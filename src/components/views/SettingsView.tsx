@@ -103,7 +103,7 @@ export function SettingsView() {
       {/* Identité visuelle & Caisse */}
       <form
         onSubmit={handleSave}
-        className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-6 zemoap-card-hover"
+        className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-6 zemoap-card-hover zemoap-card-pad"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 border-b border-slate-100 pb-4">
           <div>
@@ -125,7 +125,7 @@ export function SettingsView() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 zemoap-grid-gap">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">
               Nom de l’entreprise
@@ -263,7 +263,7 @@ export function SettingsView() {
       </form>
 
       {/* Pile des 5 dernières actions annulables */}
-      <section className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-4 zemoap-card-hover">
+      <section className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-4 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -306,7 +306,7 @@ export function SettingsView() {
       </section>
 
       {/* Exemple & Réinitialisation sécurisée */}
-      <section className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-4 zemoap-card-hover">
+      <section className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-7 space-y-4 zemoap-card-hover zemoap-card-pad">
         <h2 className="text-base font-bold text-slate-900">
           Gestion des données & Réinitialisation complète
         </h2>
@@ -340,8 +340,8 @@ export function SettingsView() {
 
       {/* Modale Double Confirmation Réinitialisation */}
       {resetModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
-          <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
+          <div className="w-full max-w-md bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 shadow-xl zemoap-modal-panel">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 text-rose-600">
                 <AlertTriangle className="w-5 h-5 shrink-0" />

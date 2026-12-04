@@ -15,7 +15,9 @@ import {
   Sparkles,
   Upload,
   User as UserIcon,
+  X,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useZemoap } from '../context/ZemoapContext';
 import { compressLogoFile } from '../utils/imageCompress';
 import { LandingCarousel } from './LandingCarousel';
@@ -77,7 +79,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     notify,
   } = useZemoap();
 
-  // États de la page d'authentification
+  // États de la page d'authentification (formulaire masqué par défaut, ouvert au clic)
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authTab, setAuthTab] = useState<AuthTab>('login');
   const [resetMode, setResetMode] = useState(false);
   const [firstName, setFirstName] = useState('');
@@ -122,10 +125,19 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
+  useEffect(() => {
+    if (!authModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAuthModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [authModalOpen]);
+
   if (authLoading || (user && emailVerified && dataLoading)) {
     return (
-      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8">
-        <div className="bg-white rounded-2xl px-8 py-7 text-center space-y-3 max-w-sm w-full shadow-2xl border border-[#e6d5b7]/40">
+      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8 zemoap-page-container">
+        <div className="bg-white rounded-2xl px-8 py-7 text-center space-y-3 max-w-sm w-full shadow-2xl border border-[#e6d5b7]/40 zemoap-card-pad">
           <div className="w-12 h-12 rounded-xl mx-auto overflow-hidden shadow-md shadow-[#f54f1b]/25 ring-1 ring-[#e6d5b7]/40">
             <img src="/icon-192x192.png" alt="ZEMOAP" className="w-full h-full object-cover" />
           </div>
@@ -137,11 +149,25 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
+    const openModal = (tab: AuthTab) => {
+      setAuthTab(tab);
+      setResetMode(false);
+      setAuthError('');
+      setAuthInfo('');
+      setAuthModalOpen(true);
+    };
+
     const switchTab = (next: AuthTab) => {
       setAuthTab(next);
       setResetMode(false);
       setAuthError('');
       setAuthInfo('');
+    };
+
+    const closeModal = () => {
+      setAuthModalOpen(false);
+      setResetMode(false);
+      setAuthError('');
     };
 
     const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -173,18 +199,276 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const renderAuthCard = (isModal: boolean) => {
+      const idPrefix = isModal ? 'modal-auth' : 'desktop-auth';
+      const titleId = isModal ? 'auth-modal-title' : 'auth-panel-title';
+
+      return (
+        <div
+          className={`bg-white rounded-2xl p-6 sm:p-7 lg:p-8 shadow-2xl border border-[#e6d5b7]/45 space-y-5 w-full text-left ${
+            isModal ? 'max-w-md max-h-[92vh] overflow-y-auto zemoap-modal-panel' : 'max-w-md mx-auto md:ml-auto md:mr-0'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            {resetMode ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setResetMode(false);
+                  setAuthError('');
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-[#1e223d] hover:bg-[#e6d5b7]/20 cursor-pointer whitespace-nowrap transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Retour
+              </button>
+            ) : (
+              <h2 id={titleId} className="text-lg font-bold text-[#1e223d] tracking-tight">
+                {authTab === 'login' ? 'Connexion' : 'Créer un compte'}
+              </h2>
+            )}
+
+            {resetMode && (
+              <h2 id={titleId} className="text-base font-bold text-[#1e223d] tracking-tight">
+                Mot de passe oublié
+              </h2>
+            )}
+
+            {isModal && (
+              <button
+                type="button"
+                onClick={closeModal}
+                aria-label="Fermer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-[#1e223d] hover:bg-slate-100 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+                <span className="hidden sm:inline">Fermer</span>
+              </button>
+            )}
+          </div>
+
+          {!resetMode && (
+            <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
+              <button
+                type="button"
+                onClick={() => switchTab('login')}
+                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  authTab === 'login'
+                    ? 'bg-white text-[#1e223d] shadow-xs'
+                    : 'text-slate-600 hover:text-[#1e223d]'
+                }`}
+              >
+                Se connecter
+              </button>
+              <button
+                type="button"
+                onClick={() => switchTab('signup')}
+                className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  authTab === 'signup'
+                    ? 'bg-white text-[#1e223d] shadow-xs'
+                    : 'text-slate-600 hover:text-[#1e223d]'
+                }`}
+              >
+                Créer un compte
+              </button>
+            </div>
+          )}
+
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 leading-relaxed"
+            >
+              {authError}
+            </div>
+          )}
+
+          {authInfo && (
+            <div
+              role="status"
+              className="rounded-xl border border-[#e6d5b7] bg-[#e6d5b7]/25 px-4 py-3 text-xs sm:text-sm text-[#1e223d] leading-relaxed"
+            >
+              {authInfo}
+            </div>
+          )}
+
+          <form onSubmit={handleAuthSubmit} className="space-y-4">
+            {!resetMode && authTab === 'signup' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor={`${idPrefix}-firstname`} className="block text-xs font-medium text-[#1e223d]">
+                    Prénom
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id={`${idPrefix}-firstname`}
+                      type="text"
+                      required
+                      autoComplete="given-name"
+                      maxLength={40}
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Jean"
+                      className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor={`${idPrefix}-lastname`} className="block text-xs font-medium text-[#1e223d]">
+                    Nom
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id={`${idPrefix}-lastname`}
+                      type="text"
+                      required
+                      autoComplete="family-name"
+                      maxLength={40}
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Hounsou"
+                      className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label htmlFor={`${idPrefix}-email`} className="block text-xs font-medium text-[#1e223d]">
+                Adresse e-mail
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id={`${idPrefix}-email`}
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nom@entreprise.com"
+                  className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
+                />
+              </div>
+            </div>
+
+            {!resetMode && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor={`${idPrefix}-password`} className="block text-xs font-medium text-[#1e223d]">
+                    Mot de passe
+                  </label>
+                  {authTab === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetMode(true);
+                        setAuthError('');
+                        setAuthInfo('');
+                      }}
+                      className="text-xs font-semibold text-[#d43d0e] hover:text-[#f54f1b] hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      Mot de passe oublié ?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id={`${idPrefix}-password`}
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete={authTab === 'login' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={
+                      authTab === 'signup' ? '6 caractères minimum' : 'Votre mot de passe'
+                    }
+                    className="w-full pl-10 pr-11 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={
+                      showPassword
+                        ? 'Masquer le mot de passe'
+                        : 'Afficher le mot de passe'
+                    }
+                    className="zemoap-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#1e223d]/50 hover:text-[#1e223d] hover:bg-[#e6d5b7]/25 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 mt-2 rounded-xl text-sm font-semibold text-white bg-[#f54f1b] hover:bg-[#df4212] active:bg-[#c8390e] shadow-md shadow-[#f54f1b]/25 hover:shadow-lg hover:shadow-[#f54f1b]/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+            >
+              <span>
+                {authSubmitting
+                  ? 'Chargement...'
+                  : resetMode
+                    ? 'Envoyer le lien'
+                    : authTab === 'login'
+                      ? 'Se connecter'
+                      : 'Créer mon compte'}
+              </span>
+              {!authSubmitting && <ArrowRight className="w-4 h-4 shrink-0" />}
+            </button>
+          </form>
+
+          {!resetMode && (
+            <div className="pt-3 border-t border-slate-100 text-center text-xs text-slate-600">
+              {authTab === 'login' ? (
+                <>
+                  Pas encore de compte ?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchTab('signup')}
+                    className="font-semibold text-[#d43d0e] hover:text-[#f54f1b] hover:underline cursor-pointer"
+                  >
+                    Créer un compte
+                  </button>
+                </>
+              ) : (
+                <>
+                  Déjà inscrit ?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchTab('login')}
+                    className="font-semibold text-[#d43d0e] hover:text-[#f54f1b] hover:underline cursor-pointer"
+                  >
+                    Se connecter
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    };
+
     return (
-      <div className="min-h-screen bg-[#1e223d] relative overflow-hidden flex items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
+      <div className="min-h-screen bg-[#1e223d] relative overflow-hidden flex items-center justify-center px-5 py-10 md:px-8 md:py-12 zemoap-page-container">
         {/* Halos ZEMO (#f54f1b & #e6d5b7) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,rgba(245,79,27,0.22),transparent_68%),radial-gradient(ellipse_65%_50%_at_90%_100%,rgba(230,213,183,0.12),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_50%_0%,rgba(245,79,27,0.24),transparent_68%),radial-gradient(ellipse_65%_50%_at_50%_100%,rgba(230,213,183,0.12),transparent_70%)]"
         />
 
-        <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
-          {/* Colonne identité + carrousel minimaliste */}
-          <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-white">
-            <div className="inline-flex items-center gap-3.5">
+        {/* Mobile (<768px) : colonne unique centrée | Tablette/PC (>=768px) : 2 colonnes équilibrées */}
+        <div className="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Colonne gauche : présentation éditoriale + carrousel */}
+          <div className="md:col-span-6 lg:col-span-7 text-center md:text-left space-y-7 md:space-y-8 text-white">
+            <div className="inline-flex items-center justify-center md:justify-start gap-3.5 mx-auto md:mx-0">
               <div className="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-[#f54f1b]/25 ring-1 ring-[#e6d5b7]/30 shrink-0">
                 <img
                   src="/icon-192x192.png"
@@ -194,228 +478,74 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xl font-bold tracking-tight text-white">ZEMOAP</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#f54f1b]" aria-hidden="true" />
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]">
+            <div className="space-y-3 mx-auto md:mx-0 max-w-xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15]">
                 Votre commerce,{' '}
                 <span className="text-[#e6d5b7]">chiffré au franc près.</span>
               </h1>
-              <p className="text-xs sm:text-base text-[#e6d5b7]/85 font-normal">
+              <p className="text-xs sm:text-base text-[#e6d5b7]/85 font-normal max-w-md mx-auto md:mx-0">
                 Stock, coût rendu et bénéfice net FCFA dans un espace privé.
               </p>
             </div>
 
             <LandingCarousel />
-          </div>
 
-          {/* Colonne carte de connexion / inscription détachée */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/35 border border-[#e6d5b7]/45 space-y-6 max-w-md w-full mx-auto lg:ml-auto">
-              {!resetMode ? (
-                <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#e6d5b7]/25 rounded-xl">
-                  <button
-                    type="button"
-                    onClick={() => switchTab('login')}
-                    className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap transition-all duration-150 ${
-                      authTab === 'login'
-                        ? 'bg-[#1e223d] text-white shadow-sm'
-                        : 'text-[#1e223d]/75 hover:bg-[#e6d5b7]/35 hover:text-[#1e223d]'
-                    }`}
-                  >
-                    Se connecter
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchTab('signup')}
-                    className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap transition-all duration-150 ${
-                      authTab === 'signup'
-                        ? 'bg-[#1e223d] text-white shadow-sm'
-                        : 'text-[#1e223d]/75 hover:bg-[#e6d5b7]/35 hover:text-[#1e223d]'
-                    }`}
-                  >
-                    Créer un compte
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResetMode(false);
-                    setAuthError('');
-                  }}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#1e223d] hover:bg-[#e6d5b7]/20 hover:border-[#e6d5b7] cursor-pointer whitespace-nowrap transition-colors"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  Retour
-                </button>
-              )}
+            {/* Mobile uniquement (<=767px) : boutons d'ouverture sans formulaire visible par défaut */}
+            <div className="flex flex-col sm:flex-row md:hidden items-center justify-center gap-3.5 max-w-md mx-auto pt-1">
+              <button
+                type="button"
+                onClick={() => openModal('login')}
+                className="w-full sm:w-auto sm:min-w-[190px] px-7 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#f54f1b] hover:bg-[#df4212] active:bg-[#c8390e] shadow-lg shadow-[#f54f1b]/25 hover:shadow-xl hover:shadow-[#f54f1b]/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 cursor-pointer whitespace-nowrap"
+              >
+                Se connecter
+              </button>
 
-              <div>
-                <h2 className="text-xl font-bold text-[#1e223d] tracking-tight">
-                  {resetMode
-                    ? 'Mot de passe oublié'
-                    : authTab === 'login'
-                      ? 'Bon retour'
-                      : 'Nouveau compte'}
-                </h2>
-              </div>
-
-              {authError && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm text-rose-800 leading-relaxed"
-                >
-                  {authError}
-                </div>
-              )}
-
-              {authInfo && (
-                <div
-                  role="status"
-                  className="rounded-xl border border-[#e6d5b7] bg-[#e6d5b7]/25 px-4 py-3 text-xs sm:text-sm text-[#1e223d] leading-relaxed"
-                >
-                  {authInfo}
-                </div>
-              )}
-
-              <form onSubmit={handleAuthSubmit} className="space-y-4">
-                {!resetMode && authTab === 'signup' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="auth-firstname" className="block text-xs font-medium text-[#1e223d]">
-                        Prénom
-                      </label>
-                      <div className="relative">
-                        <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          id="auth-firstname"
-                          type="text"
-                          required
-                          autoComplete="given-name"
-                          maxLength={40}
-                          value={firstName}
-                          onChange={(e) => setFirstName(e.target.value)}
-                          placeholder="Jean"
-                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="auth-lastname" className="block text-xs font-medium text-[#1e223d]">
-                        Nom
-                      </label>
-                      <div className="relative">
-                        <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          id="auth-lastname"
-                          type="text"
-                          required
-                          autoComplete="family-name"
-                          maxLength={40}
-                          value={lastName}
-                          onChange={(e) => setLastName(e.target.value)}
-                          placeholder="Hounsou"
-                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <label htmlFor="auth-email" className="block text-xs font-medium text-[#1e223d]">
-                    Adresse e-mail
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      id="auth-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nom@entreprise.com"
-                      className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {!resetMode && (
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="auth-password" className="block text-xs font-medium text-[#1e223d]">
-                        Mot de passe
-                      </label>
-                      {authTab === 'login' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setResetMode(true);
-                            setAuthError('');
-                            setAuthInfo('');
-                          }}
-                          className="text-xs font-semibold text-[#d43d0e] hover:text-[#f54f1b] hover:underline cursor-pointer whitespace-nowrap"
-                        >
-                          Mot de passe oublié ?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Lock className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="auth-password"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        minLength={6}
-                        autoComplete={authTab === 'login' ? 'current-password' : 'new-password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={
-                          authTab === 'signup' ? '6 caractères minimum' : 'Votre mot de passe'
-                        }
-                        className="w-full pl-10 pr-11 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={
-                          showPassword
-                            ? 'Masquer le mot de passe'
-                            : 'Afficher le mot de passe'
-                        }
-                        className="zemoap-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#1e223d]/50 hover:text-[#1e223d] hover:bg-[#e6d5b7]/25 cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={authSubmitting}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3.5 mt-2 rounded-xl text-sm font-semibold text-white bg-[#f54f1b] hover:bg-[#df4212] active:bg-[#c8390e] shadow-md shadow-[#f54f1b]/25 hover:shadow-lg hover:shadow-[#f54f1b]/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 disabled:opacity-60 cursor-pointer whitespace-nowrap"
-                >
-                  <span>
-                    {authSubmitting
-                      ? 'Chargement...'
-                      : resetMode
-                        ? 'Envoyer le lien'
-                        : authTab === 'login'
-                          ? 'Se connecter'
-                          : 'Créer mon compte'}
-                  </span>
-                  {!authSubmitting && <ArrowRight className="w-4 h-4 shrink-0" />}
-                </button>
-              </form>
+              <button
+                type="button"
+                onClick={() => openModal('signup')}
+                className="w-full sm:w-auto sm:min-w-[190px] px-7 py-3.5 rounded-xl text-sm font-semibold text-[#e6d5b7] hover:text-white bg-white/[0.06] hover:bg-[#e6d5b7]/15 border border-[#e6d5b7]/35 hover:border-[#e6d5b7]/65 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 cursor-pointer whitespace-nowrap"
+              >
+                Créer un compte
+              </button>
             </div>
           </div>
+
+          {/* Colonne droite (PC & tablette >=768px) : formulaire directement visible */}
+          <div className="hidden md:block md:col-span-6 lg:col-span-5">
+            {renderAuthCard(false)}
+          </div>
         </div>
+
+        {/* Modale mobile (<=767px) ouverte uniquement au clic */}
+        <AnimatePresence>
+          {authModalOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-50 md:hidden flex items-center justify-center p-5 bg-[#0f1224]/70 backdrop-blur-xs zemoap-modal-backdrop"
+              onClick={closeModal}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="auth-modal-title"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md"
+              >
+                {renderAuthCard(true)}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
@@ -445,8 +575,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     };
 
     return (
-      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8">
-        <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl border border-[#e6d5b7]/40">
+      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8 zemoap-page-container">
+        <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl border border-[#e6d5b7]/40 zemoap-card-pad">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white bg-[#f54f1b] shrink-0 shadow-md shadow-[#f54f1b]/25">
               <MailCheck className="w-6 h-6" />
@@ -539,10 +669,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     };
 
     return (
-      <div className="min-h-screen bg-slate-50 py-8 px-5 sm:px-8 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 py-8 px-5 sm:px-8 flex items-center justify-center zemoap-page-container">
         <form
           onSubmit={handleSubmit}
-          className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs"
+          className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs zemoap-card-pad"
         >
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
             <div>

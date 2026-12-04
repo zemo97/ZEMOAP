@@ -104,8 +104,8 @@ export function ReportsView({ onInspectProduct }: ReportsViewProps) {
       />
 
       {/* Synthèse exécutive de la période */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Entrées d’Argent</div>
           <div className="text-xl font-extrabold font-mono-num text-emerald-700 mt-1.5">
             {formatFCFA(summary.totalMoneyIn)}
@@ -115,7 +115,7 @@ export function ReportsView({ onInspectProduct }: ReportsViewProps) {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Sorties d’Argent</div>
           <div className="text-xl font-extrabold font-mono-num text-rose-600 mt-1.5">
             {formatFCFA(summary.totalMoneyOut)}
@@ -125,7 +125,7 @@ export function ReportsView({ onInspectProduct }: ReportsViewProps) {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Bénéfice Net Réel</div>
           <div
             className={`text-xl font-extrabold font-mono-num mt-1.5 ${
@@ -139,7 +139,7 @@ export function ReportsView({ onInspectProduct }: ReportsViewProps) {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Point en Caisse · Stock</div>
           <div
             className={`text-xl font-extrabold font-mono-num mt-1.5 ${
@@ -155,39 +155,39 @@ export function ReportsView({ onInspectProduct }: ReportsViewProps) {
       </div>
 
       {/* Détail des sous-sorties d'argent + pertes produits */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-sm font-bold text-slate-900">
             Ventilation des sorties d’argent & pertes produits
           </h2>
           <span className="text-[11px] font-light text-slate-500">{activePeriodText}</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs">
-          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs zemoap-grid-gap">
+          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white zemoap-card-pad">
             <div className="text-slate-500 font-medium">Achats & Cargo</div>
             <div className="text-base font-bold font-mono-num text-slate-900 mt-1">
               {formatFCFA(summary.subOutflows.merchandiseAndCargo)}
             </div>
           </div>
-          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white">
+          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white zemoap-card-pad">
             <div className="text-slate-500 font-medium">Livraisons</div>
             <div className="text-base font-bold font-mono-num text-slate-900 mt-1">
               {formatFCFA(summary.subOutflows.deliveries)}
             </div>
           </div>
-          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white">
+          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white zemoap-card-pad">
             <div className="text-slate-500 font-medium">Publicité Ads</div>
             <div className="text-base font-bold font-mono-num text-slate-900 mt-1">
               {formatFCFA(summary.subOutflows.ads)}
             </div>
           </div>
-          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white">
+          <div className="border border-slate-200/80 rounded-xl p-4 zemoap-card-hover bg-white zemoap-card-pad">
             <div className="text-slate-500 font-medium">Autres dépenses</div>
             <div className="text-base font-bold font-mono-num text-slate-900 mt-1">
               {formatFCFA(summary.subOutflows.otherExpenses)}
             </div>
           </div>
-          <div className="border border-slate-200/80 rounded-xl p-4 bg-slate-50/70 zemoap-card-hover">
+          <div className="border border-slate-200/80 rounded-xl p-4 bg-slate-50/70 zemoap-card-hover zemoap-card-pad">
             <div className="text-slate-500 font-medium">Pertes stock (u)</div>
             <div className="text-base font-bold font-mono-num text-rose-600 mt-1">
               {formatFCFA(summary.subOutflows.productLossesValue)}

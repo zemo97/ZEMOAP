@@ -23,7 +23,7 @@ export function ProductDetailDrawer({
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
       <aside className="relative z-10 w-full max-w-xl bg-white h-full border-l border-slate-200/80 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div className="px-5 py-4 sm:px-6 border-b border-slate-100 flex items-start justify-between gap-4 zemoap-page-container">
           <div className="min-w-0">
             <div className="text-xs text-slate-500 font-mono-num">
               {product.reference} · {product.category} · {product.origin}
@@ -41,7 +41,7 @@ export function ProductDetailDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 zemoap-page-container zemoap-view-stack">
           {/* Actions rapides */}
           <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2.5">
             <button

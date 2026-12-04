@@ -29,7 +29,7 @@ export function PeriodFilterBar({ compact = false, rightSlot }: PeriodFilterBarP
     <div
       className={`bg-white border border-slate-200/80 rounded-xl ${
         compact ? 'p-4' : 'p-4 sm:px-5 sm:py-4'
-      } flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover`}
+      } flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad`}
     >
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">

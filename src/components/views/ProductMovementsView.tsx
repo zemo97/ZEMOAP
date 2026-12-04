@@ -368,8 +368,8 @@ export function ProductMovementsView({
       <PeriodFilterBar />
 
       {/* Statistiques de la période */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Entrées produits</div>
           <div className="text-xl font-extrabold font-mono-num text-emerald-700 mt-1">
             +{stats.entriesQty} u
@@ -379,7 +379,7 @@ export function ProductMovementsView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Sorties / Ventes</div>
           <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
             −{stats.exitsTotalQty} u
@@ -389,7 +389,7 @@ export function ProductMovementsView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">CA Net & Remises</div>
           <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
             {formatFCFA(stats.netRevenue)}
@@ -399,7 +399,7 @@ export function ProductMovementsView({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs font-medium text-slate-500">Marge Brute</div>
           <div
             className={`text-xl font-extrabold font-mono-num mt-1 ${
@@ -416,7 +416,7 @@ export function ProductMovementsView({
       </div>
 
       {/* Barre d'onglets, filtres & actions */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3.5 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
             {(
@@ -862,10 +862,10 @@ export function ProductMovementsView({
 
       {/* Modal Entrée de produit */}
       {entryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmitEntry}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -1084,10 +1084,10 @@ export function ProductMovementsView({
 
       {/* Modal Sortie / Vente de produit */}
       {exitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmitExit}
-            className="w-full max-w-xl bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-xl bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

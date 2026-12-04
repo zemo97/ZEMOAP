@@ -66,7 +66,7 @@ export function EvolutionChart({
   const hovered = hoverIdx !== null ? buckets[hoverIdx] : null;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full zemoap-card-hover">
+    <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full zemoap-card-hover zemoap-card-pad">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-base font-bold text-slate-900">

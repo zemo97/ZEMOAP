@@ -85,9 +85,9 @@ export function BreakdownModules({
   );
 
   return (
-    <div className="space-y-5 flex flex-col h-full">
+    <div className="space-y-5 flex flex-col h-full zemoap-view-stack">
       {/* Module 1 : Anneau interactif */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex-1 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex-1 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-sm font-semibold text-slate-900">Répartition</h2>
           <div className="flex items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg">
@@ -230,7 +230,7 @@ export function BreakdownModules({
       </div>
 
       {/* Module 2 : Performance Produits */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover zemoap-card-pad">
         <h2 className="text-sm font-semibold text-slate-900 mb-4">
           Performance produits
         </h2>

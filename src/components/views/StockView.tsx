@@ -146,7 +146,7 @@ export function StockView({ onInspectProduct }: StockViewProps) {
       <PeriodFilterBar />
 
       {/* En-tête filtres & ajout */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
           <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -200,20 +200,20 @@ export function StockView({ onInspectProduct }: StockViewProps) {
       </div>
 
       {/* Résumé Stock & Marges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Stock disponible</div>
           <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
             {filtered.length} articles · {totals.units} u
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Valeur stock rendu</div>
           <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
             {formatFCFA(totals.stockValue)}
           </div>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">
             Marge période ({totals.periodSold} u vendues)
           </div>
@@ -384,10 +384,10 @@ export function StockView({ onInspectProduct }: StockViewProps) {
 
       {/* Modal Création / Édition Produit */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45 zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -477,7 +477,7 @@ export function StockView({ onInspectProduct }: StockViewProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Stock initial</label>
                 <input

@@ -117,8 +117,8 @@ export function AdsView() {
       <PeriodFilterBar />
 
       {/* Cartes par plateforme */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
           <div className="text-xs text-slate-500">Total Publicité Ads</div>
           <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
             {formatFCFA(totalSpent)}
@@ -128,7 +128,7 @@ export function AdsView() {
           </div>
         </div>
         {byPlatform.slice(0, 3).map(([plat, amt]) => (
-          <div key={plat} className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div key={plat} className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover zemoap-card-pad">
             <div className="text-xs text-slate-500">{plat}</div>
             <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
               {formatFCFA(amt)}
@@ -139,7 +139,7 @@ export function AdsView() {
       </div>
 
       {/* Barre d'actions */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 zemoap-card-hover zemoap-card-pad">
         <select
           value={platformFilter}
           onChange={(e) => setPlatformFilter(e.target.value)}
@@ -241,10 +241,10 @@ export function AdsView() {
 
       {/* Modal Dépense Pub */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px] zemoap-modal-backdrop">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl zemoap-modal-panel"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

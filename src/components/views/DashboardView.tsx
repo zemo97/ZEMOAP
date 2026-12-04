@@ -141,14 +141,6 @@ export function DashboardView({
       onClick: () => onNavigate('movements'),
     },
     {
-      label: 'Point Total en Caisse',
-      value: formatFCFA(summary.cashBalance),
-      sub: `Entrées argent ${formatFCFA(summary.totalMoneyIn)}`,
-      delta: null,
-      highlight: summary.cashBalance >= 0 ? 'positive' : 'negative',
-      onClick: () => onNavigate('cashflows'),
-    },
-    {
       label: 'Point Total Sorti (Argent)',
       value: formatFCFA(summary.totalMoneyOut),
       sub: 'Achats + Cargo + Livraisons + Pub + Autres',
@@ -176,9 +168,61 @@ export function DashboardView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 zemoap-view-stack">
       {/* Barre de sélection de période personnalisable */}
       <PeriodFilterBar />
+
+      {/* Carte Héro prioritaire : Solde en caisse */}
+      <section aria-label="Solde en caisse">
+        <div
+          onClick={() => onNavigate('cashflows')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onNavigate('cashflows');
+            }
+          }}
+          className="group relative overflow-hidden w-full rounded-2xl p-5 sm:px-7 sm:py-6 zemoap-card-pad border border-white/15 text-white cursor-pointer transition-all duration-150 hover:-translate-y-0.5 shadow-[0_18px_38px_-18px_rgba(15,23,42,0.48),inset_0_1px_0_rgba(255,255,255,0.16)] hover:shadow-[0_22px_44px_-16px_rgba(15,23,42,0.58),inset_0_1px_0_rgba(255,255,255,0.22)]"
+          style={{
+            background:
+              'linear-gradient(135deg, color-mix(in srgb, #14192e 90%, var(--brand-primary)) 0%, #0f172a 58%, color-mix(in srgb, #14192e 82%, var(--brand-primary)) 100%)',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-14 -top-16 w-56 h-56 rounded-full opacity-25 blur-2xl transition-opacity duration-200 group-hover:opacity-35"
+            style={{ backgroundColor: 'var(--brand-primary)' }}
+          />
+
+          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-4 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/15 backdrop-blur-md flex items-center justify-center text-white/90 shrink-0">
+                <Wallet className="w-5 h-5" />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <div className="text-xs sm:text-sm font-medium text-slate-300 tracking-[0.01em]">
+                  Solde en caisse
+                </div>
+                <div
+                  className={`text-3xl sm:text-4xl font-extrabold font-mono-num tabular-nums tracking-tight leading-none ${
+                    summary.cashBalance >= 0 ? 'text-white' : 'text-rose-300'
+                  }`}
+                >
+                  {formatFCFA(summary.cashBalance)}
+                </div>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 group-hover:text-white transition-colors self-start sm:self-center shrink-0">
+              <span>Voir la caisse</span>
+              <ChevronRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Actions rapides au clic + alertes transit */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -242,9 +286,9 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Zone 1 : Grille de 10 Cartes KPI aérée */}
+      {/* Zone 1 : Grille de 9 Cartes KPI secondaires */}
       <section aria-label="Indicateurs clés de performance">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 zemoap-grid-gap">
           {kpiCards.map((card) => (
             <div
               key={card.label}
@@ -257,7 +301,7 @@ export function DashboardView({
                   card.onClick();
                 }
               }}
-              className={`group bg-white border border-slate-200/80 rounded-xl p-5 flex flex-col justify-between gap-3 ${
+              className={`group bg-white border border-slate-200/80 rounded-xl p-5 zemoap-card-pad flex flex-col justify-between gap-3 ${
                 card.onClick ? 'cursor-pointer zemoap-card-interactive' : 'zemoap-card-hover'
               }`}
             >
@@ -295,7 +339,7 @@ export function DashboardView({
       </section>
 
       {/* Zone 2 & Zone 3 : Graphique principal + Modules latéraux droits */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch zemoap-grid-gap">
         <div className="xl:col-span-8">
           <EvolutionChart
             buckets={monthlyBuckets}
@@ -327,8 +371,8 @@ export function DashboardView({
       </section>
 
       {/* Aperçu rapide : Catalogue & Dernières Sorties Produits */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5 zemoap-grid-gap">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover zemoap-card-pad">
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-bold text-slate-900">
               Rentabilité par produit
@@ -393,7 +437,7 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover zemoap-card-pad">
           <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-bold text-slate-900">Dernières sorties</h2>
             <button
