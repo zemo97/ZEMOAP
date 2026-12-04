@@ -6,21 +6,19 @@ import {
   Eye,
   EyeOff,
   ImagePlus,
-  Layers,
   Lock,
   LogOut,
   Mail,
   MailCheck,
-  Package,
   Palette,
   RefreshCw,
   Sparkles,
-  TrendingUp,
   Upload,
   User as UserIcon,
 } from 'lucide-react';
-import { DEFAULT_CHART_ACCENTS, useZemoap } from '../context/ZemoapContext';
+import { useZemoap } from '../context/ZemoapContext';
 import { compressLogoFile } from '../utils/imageCompress';
+import { LandingCarousel } from './LandingCarousel';
 
 export const COLOR_PRESETS: Array<{
   name: string;
@@ -28,6 +26,12 @@ export const COLOR_PRESETS: Array<{
   secondary: string;
   accents: [string, string, string, string];
 }> = [
+  {
+    name: 'ZEMO Officiel',
+    primary: '#f54f1b',
+    secondary: '#1e223d',
+    accents: ['#f54f1b', '#1e223d', '#e6d5b7', '#059669'],
+  },
   {
     name: 'Émeraude & Ardoise',
     primary: '#059669',
@@ -94,11 +98,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const [storeName, setStoreName] = useState('ZEMOAP');
   const [ownerName, setOwnerName] = useState('');
   const [logoDataUrl, setLogoDataUrl] = useState('');
-  const [primaryColor, setPrimaryColor] = useState('#059669');
-  const [secondaryColor, setSecondaryColor] = useState('#0f172a');
-  const [chartAccents, setChartAccents] = useState<[string, string, string, string]>(
-    DEFAULT_CHART_ACCENTS
-  );
+  const [primaryColor, setPrimaryColor] = useState('#f54f1b');
+  const [secondaryColor, setSecondaryColor] = useState('#1e223d');
+  const [chartAccents, setChartAccents] = useState<[string, string, string, string]>([
+    '#f54f1b',
+    '#1e223d',
+    '#e6d5b7',
+    '#059669',
+  ]);
   const [initialCash, setInitialCash] = useState('0');
   const [includeExample, setIncludeExample] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -117,15 +124,12 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (authLoading || (user && emailVerified && dataLoading)) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center px-5 py-8">
-        <div className="bg-white rounded-2xl px-8 py-7 text-center space-y-3 max-w-sm w-full shadow-2xl">
-          <div
-            className="w-11 h-11 rounded-xl mx-auto flex items-center justify-center text-white font-display font-bold text-lg"
-            style={{ backgroundColor: 'var(--brand-primary, #059669)' }}
-          >
-            Z
+      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8">
+        <div className="bg-white rounded-2xl px-8 py-7 text-center space-y-3 max-w-sm w-full shadow-2xl border border-[#e6d5b7]/40">
+          <div className="w-12 h-12 rounded-xl mx-auto overflow-hidden shadow-md shadow-[#f54f1b]/25 ring-1 ring-[#e6d5b7]/40">
+            <img src="/icon-192x192.png" alt="ZEMOAP" className="w-full h-full object-cover" />
           </div>
-          <p className="text-sm font-semibold text-slate-900">Chargement de ZEMOAP...</p>
+          <p className="text-sm font-semibold text-[#1e223d]">Chargement de ZEMOAP...</p>
           <p className="text-xs text-slate-500">Synchronisation en cours</p>
         </div>
       </div>
@@ -170,61 +174,55 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     };
 
     return (
-      <div className="min-h-screen bg-slate-950 relative overflow-hidden flex items-center justify-center px-5 py-10 sm:px-8 sm:py-12">
-        {/* Halo subtil de contraste */}
+      <div className="min-h-screen bg-[#1e223d] relative overflow-hidden flex items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
+        {/* Halos ZEMO (#f54f1b & #e6d5b7) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(16,185,129,0.22),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_25%_0%,rgba(245,79,27,0.22),transparent_68%),radial-gradient(ellipse_65%_50%_at_90%_100%,rgba(230,213,183,0.12),transparent_70%)]"
         />
 
-        <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Colonne identité épurée */}
-          <div className="lg:col-span-6 space-y-6 text-white">
-            <div className="inline-flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500 text-slate-950 font-display font-extrabold text-xl flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
-                Z
+        <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+          {/* Colonne identité + carrousel minimaliste */}
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-white">
+            <div className="inline-flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-[#f54f1b]/25 ring-1 ring-[#e6d5b7]/30 shrink-0">
+                <img
+                  src="/icon-192x192.png"
+                  alt="Logo ZEMO"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <span className="text-xl font-bold tracking-tight text-white">ZEMOAP</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xl font-bold tracking-tight text-white">ZEMOAP</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#f54f1b]" aria-hidden="true" />
+              </div>
             </div>
 
-            <div className="space-y-3">
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]">
-                Votre commerce, chiffré au franc près.
+            <div className="space-y-2.5">
+              <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]">
+                Votre commerce,{' '}
+                <span className="text-[#e6d5b7]">chiffré au franc près.</span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-300 font-normal">
+              <p className="text-xs sm:text-base text-[#e6d5b7]/85 font-normal">
                 Stock, coût rendu et bénéfice net FCFA dans un espace privé.
               </p>
             </div>
 
-            {/* 3 repères ultra-courts */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="flex items-center gap-2.5 text-xs font-medium text-slate-200 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-3">
-                <Package className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Stock en temps réel</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs font-medium text-slate-200 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-3">
-                <Layers className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Coût rendu exact</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs font-medium text-slate-200 bg-white/[0.04] border border-white/10 rounded-xl px-3.5 py-3">
-                <TrendingUp className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Bénéfice net réel</span>
-              </div>
-            </div>
+            <LandingCarousel />
           </div>
 
           {/* Colonne carte de connexion / inscription détachée */}
           <div className="lg:col-span-6">
-            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-white/10 space-y-6 max-w-md w-full mx-auto lg:ml-auto">
+            <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/35 border border-[#e6d5b7]/45 space-y-6 max-w-md w-full mx-auto lg:ml-auto">
               {!resetMode ? (
-                <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-xl">
+                <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#e6d5b7]/25 rounded-xl">
                   <button
                     type="button"
                     onClick={() => switchTab('login')}
-                    className={`zemoap-tab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap ${
+                    className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap transition-all duration-150 ${
                       authTab === 'login'
-                        ? 'is-active bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600'
+                        ? 'bg-[#1e223d] text-white shadow-sm'
+                        : 'text-[#1e223d]/75 hover:bg-[#e6d5b7]/35 hover:text-[#1e223d]'
                     }`}
                   >
                     Se connecter
@@ -232,10 +230,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     onClick={() => switchTab('signup')}
-                    className={`zemoap-tab-btn py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap ${
+                    className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap transition-all duration-150 ${
                       authTab === 'signup'
-                        ? 'is-active bg-slate-900 text-white shadow-sm'
-                        : 'text-slate-600'
+                        ? 'bg-[#1e223d] text-white shadow-sm'
+                        : 'text-[#1e223d]/75 hover:bg-[#e6d5b7]/35 hover:text-[#1e223d]'
                     }`}
                   >
                     Créer un compte
@@ -248,7 +246,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                     setResetMode(false);
                     setAuthError('');
                   }}
-                  className="zemoap-btn-secondary inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-[#1e223d] hover:bg-[#e6d5b7]/20 hover:border-[#e6d5b7] cursor-pointer whitespace-nowrap transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Retour
@@ -256,7 +254,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               )}
 
               <div>
-                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                <h2 className="text-xl font-bold text-[#1e223d] tracking-tight">
                   {resetMode
                     ? 'Mot de passe oublié'
                     : authTab === 'login'
@@ -277,7 +275,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               {authInfo && (
                 <div
                   role="status"
-                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-800 leading-relaxed"
+                  className="rounded-xl border border-[#e6d5b7] bg-[#e6d5b7]/25 px-4 py-3 text-xs sm:text-sm text-[#1e223d] leading-relaxed"
                 >
                   {authInfo}
                 </div>
@@ -287,11 +285,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 {!resetMode && authTab === 'signup' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label htmlFor="auth-firstname" className="block text-xs font-medium text-slate-700">
+                      <label htmlFor="auth-firstname" className="block text-xs font-medium text-[#1e223d]">
                         Prénom
                       </label>
                       <div className="relative">
-                        <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="auth-firstname"
                           type="text"
@@ -301,17 +299,17 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
                           placeholder="Jean"
-                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 transition-colors"
+                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="auth-lastname" className="block text-xs font-medium text-slate-700">
+                      <label htmlFor="auth-lastname" className="block text-xs font-medium text-[#1e223d]">
                         Nom
                       </label>
                       <div className="relative">
-                        <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <UserIcon className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="auth-lastname"
                           type="text"
@@ -321,7 +319,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
                           placeholder="Hounsou"
-                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 transition-colors"
+                          className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
                         />
                       </div>
                     </div>
@@ -329,11 +327,11 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-email" className="block text-xs font-medium text-slate-700">
+                  <label htmlFor="auth-email" className="block text-xs font-medium text-[#1e223d]">
                     Adresse e-mail
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="auth-email"
                       type="email"
@@ -342,7 +340,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="nom@entreprise.com"
-                      className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 transition-colors"
+                      className="w-full pl-10 pr-3.5 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
                     />
                   </div>
                 </div>
@@ -350,7 +348,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 {!resetMode && (
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="auth-password" className="block text-xs font-medium text-slate-700">
+                      <label htmlFor="auth-password" className="block text-xs font-medium text-[#1e223d]">
                         Mot de passe
                       </label>
                       {authTab === 'login' && (
@@ -361,14 +359,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                             setAuthError('');
                             setAuthInfo('');
                           }}
-                          className="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer whitespace-nowrap"
+                          className="text-xs font-semibold text-[#d43d0e] hover:text-[#f54f1b] hover:underline cursor-pointer whitespace-nowrap"
                         >
                           Mot de passe oublié ?
                         </button>
                       )}
                     </div>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Lock className="w-4 h-4 text-[#1e223d]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-password"
                         type={showPassword ? 'text' : 'password'}
@@ -380,7 +378,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                         placeholder={
                           authTab === 'signup' ? '6 caractères minimum' : 'Votre mot de passe'
                         }
-                        className="w-full pl-10 pr-11 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-emerald-600 transition-colors"
+                        className="w-full pl-10 pr-11 py-3 text-sm border border-slate-200 rounded-xl bg-slate-50/60 text-[#1e223d] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#f54f1b] focus:ring-2 focus:ring-[#f54f1b]/15 transition-colors"
                       />
                       <button
                         type="button"
@@ -390,7 +388,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                             ? 'Masquer le mot de passe'
                             : 'Afficher le mot de passe'
                         }
-                        className="zemoap-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        className="zemoap-icon-btn absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#1e223d]/50 hover:text-[#1e223d] hover:bg-[#e6d5b7]/25 cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -401,8 +399,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="zemoap-btn-primary w-full flex items-center justify-center gap-2 px-5 py-3.5 mt-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer whitespace-nowrap"
-                  style={{ backgroundColor: '#059669' }}
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3.5 mt-2 rounded-xl text-sm font-semibold text-white bg-[#f54f1b] hover:bg-[#df4212] active:bg-[#c8390e] shadow-md shadow-[#f54f1b]/25 hover:shadow-lg hover:shadow-[#f54f1b]/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 disabled:opacity-60 cursor-pointer whitespace-nowrap"
                 >
                   <span>
                     {authSubmitting
@@ -448,17 +445,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     };
 
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center px-5 py-8">
-        <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl">
+      <div className="min-h-screen bg-[#1e223d] flex items-center justify-center px-5 py-8">
+        <div className="w-full max-w-md bg-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl border border-[#e6d5b7]/40">
           <div className="flex items-center gap-3.5">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center text-white shrink-0"
-              style={{ backgroundColor: '#059669' }}
-            >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white bg-[#f54f1b] shrink-0 shadow-md shadow-[#f54f1b]/25">
               <MailCheck className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900">Vérifiez votre e-mail</h1>
+              <h1 className="text-lg font-bold text-[#1e223d]">Vérifiez votre e-mail</h1>
               <p className="text-xs text-slate-500">{user.email}</p>
             </div>
           </div>
@@ -472,8 +466,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={handleCheckVerification}
               disabled={checkingVerification}
-              className="zemoap-btn-primary w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer whitespace-nowrap"
-              style={{ backgroundColor: '#059669' }}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-semibold text-white bg-[#f54f1b] hover:bg-[#df4212] transition-all duration-150 shadow-md shadow-[#f54f1b]/25 disabled:opacity-60 cursor-pointer whitespace-nowrap"
             >
               <RefreshCw
                 className={`w-4 h-4 shrink-0 ${checkingVerification ? 'animate-spin' : ''}`}
@@ -485,7 +478,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={handleResend}
               disabled={resendingEmail || resendCooldown > 0}
-              className="zemoap-btn-secondary w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-700 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-[#1e223d] hover:bg-[#e6d5b7]/20 hover:border-[#e6d5b7] transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               <Mail className="w-4 h-4 shrink-0" />
               {resendCooldown > 0
@@ -501,7 +494,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-rose-700 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#1e223d] hover:text-[#f54f1b] cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" />
               Se déconnecter
@@ -576,7 +569,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 placeholder="ZEMOAP"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#f54f1b]"
               />
             </div>
 
@@ -588,7 +581,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
                 placeholder={user.displayName || 'Votre nom'}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600"
+                className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#f54f1b]"
               />
             </div>
           </div>
@@ -626,7 +619,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
                 step={500}
                 value={initialCash}
                 onChange={(e) => setInitialCash(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm font-mono-num border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-600"
+                className="w-full px-3.5 py-2.5 text-sm font-mono-num border border-slate-200 rounded-xl focus:outline-none focus:border-[#f54f1b]"
               />
             </div>
           </div>
@@ -718,7 +711,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-900">Exemple pré-rempli</span>
-                  {includeExample && <Check className="w-4 h-4 text-emerald-600 shrink-0" />}
+                  {includeExample && <Check className="w-4 h-4 text-[#f54f1b] shrink-0" />}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
                   Gilet d’hydratation de sport (20 u, coût rendu + pub).
@@ -736,7 +729,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-900">Démarrer à zéro</span>
-                  {!includeExample && <Check className="w-4 h-4 text-emerald-600 shrink-0" />}
+                  {!includeExample && <Check className="w-4 h-4 text-[#f54f1b] shrink-0" />}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
                   Boutique vide prête pour vos propres articles.

@@ -3,8 +3,8 @@
   "short_name": "ZEMOAP",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#f34618",
+  "background_color": "#1e223d",
+  "theme_color": "#f54f1b",
   "icons": [
     {
       "src": "/icon-192x192.png",
