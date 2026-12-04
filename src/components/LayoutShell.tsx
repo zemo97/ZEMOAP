@@ -33,6 +33,18 @@ const VIEW_TITLES: Record<AppView, string> = {
   settings: 'Paramètres',
 };
 
+function isLightHexColor(hex?: string): boolean {
+  if (!hex) return false;
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  if ([r, g, b].some(Number.isNaN)) return false;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.62;
+}
+
 export function LayoutShell({
   activeView,
   onNavigate,
@@ -138,6 +150,7 @@ export function LayoutShell({
   ];
 
   const storeInitial = (profile?.storeName || 'Z').slice(0, 1).toUpperCase();
+  const dockUsesDarkInk = isLightHexColor(profile?.primaryColor);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -459,7 +472,7 @@ export function LayoutShell({
         {children}
       </main>
 
-      {/* Dock flottant Liquid Glass minimaliste (4 rubriques avec icône + titre) */}
+      {/* Dock flottant Liquid Glass teinté couleur principale */}
       <div className="fixed bottom-4 sm:bottom-6 left-4 right-4 z-40 flex justify-center pointer-events-none zemoap-dock-wrap">
         <nav
           aria-label="Navigation principale"
@@ -469,6 +482,24 @@ export function LayoutShell({
             {dockItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.isActive;
+              const activeTextClass = dockUsesDarkInk ? 'text-slate-950' : 'text-white';
+              const inactiveTextClass = dockUsesDarkInk
+                ? 'text-slate-800/80 hover:text-slate-950 hover:bg-black/[0.08]'
+                : 'text-white/80 hover:text-white hover:bg-white/[0.14]';
+              const activePillStyle = dockUsesDarkInk
+                ? {
+                    backgroundColor: 'rgba(15, 23, 42, 0.12)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px -4px rgba(15, 23, 42, 0.18)',
+                    border: '1px solid rgba(15, 23, 42, 0.18)',
+                  }
+                : {
+                    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+                    boxShadow:
+                      'inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 16px -6px rgba(15, 23, 42, 0.28)',
+                    border: '1px solid rgba(255, 255, 255, 0.34)',
+                  };
+
               return (
                 <button
                   key={item.id}
@@ -476,36 +507,26 @@ export function LayoutShell({
                   onClick={() => onNavigate(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`zemoap-dock-item group relative flex flex-col items-center justify-center gap-1 px-2.5 py-2 sm:px-4 sm:py-2 rounded-2xl cursor-pointer active:scale-95 shrink-0 min-h-[48px] ${
-                    isActive
-                      ? 'text-slate-950'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    isActive ? activeTextClass : inactiveTextClass
                   }`}
                   style={
                     isActive
-                      ? {
-                          backgroundColor:
-                            'color-mix(in srgb, var(--brand-primary) 13%, rgba(255, 255, 255, 0.78))',
-                          boxShadow:
-                            'inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px -4px var(--brand-primary-shadow)',
-                          border:
-                            '1px solid color-mix(in srgb, var(--brand-primary) 26%, rgba(255, 255, 255, 0.55))',
-                        }
+                      ? activePillStyle
                       : {
                           border: '1px solid transparent',
                         }
                   }
                 >
                   <span className="relative inline-flex items-center justify-center">
-                    <span
-                      className="inline-flex items-center justify-center transition-transform duration-150 sm:group-hover:-translate-y-0.5 sm:group-hover:scale-110"
-                      style={isActive ? { color: 'var(--brand-primary)' } : undefined}
-                    >
+                    <span className="inline-flex items-center justify-center transition-transform duration-150 sm:group-hover:-translate-y-0.5 sm:group-hover:scale-110">
                       <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" />
                     </span>
                     {item.badge !== undefined && (
                       <span
                         className={`absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold font-mono-num flex items-center justify-center shadow-xs ${
-                          isActive ? 'bg-slate-900 text-white' : 'bg-amber-500 text-white'
+                          dockUsesDarkInk
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-white text-slate-900'
                         }`}
                       >
                         {item.badge}
@@ -515,24 +536,35 @@ export function LayoutShell({
 
                   <span
                     className={`text-[11px] sm:text-[12px] font-medium whitespace-nowrap leading-none tracking-[-0.01em] ${
-                      isActive ? 'text-slate-950' : 'text-slate-600 group-hover:text-slate-900'
+                      isActive
+                        ? dockUsesDarkInk
+                          ? 'text-slate-950'
+                          : 'text-white drop-shadow-[0_1px_1px_rgba(15,23,42,0.18)]'
+                        : dockUsesDarkInk
+                          ? 'text-slate-800/80 group-hover:text-slate-950'
+                          : 'text-white/80 group-hover:text-white'
                     }`}
                   >
                     {item.label}
                   </span>
 
-                  {/* Point lumineux discret sous le titre actif */}
+                  {/* Indicateur lumineux sous le titre actif */}
                   <span
                     aria-hidden="true"
                     className={`h-1 rounded-full transition-all duration-200 ${
-                      isActive ? 'w-3 opacity-100' : 'w-0 opacity-0'
+                      isActive ? 'w-4 opacity-100' : 'w-0 opacity-0'
                     }`}
                     style={
                       isActive
-                        ? {
-                            backgroundColor: 'var(--brand-primary)',
-                            boxShadow: '0 0 8px var(--brand-primary)',
-                          }
+                        ? dockUsesDarkInk
+                          ? {
+                              backgroundColor: '#0f172a',
+                              boxShadow: '0 0 6px rgba(15, 23, 42, 0.35)',
+                            }
+                          : {
+                              backgroundColor: '#ffffff',
+                              boxShadow: '0 0 8px rgba(255, 255, 255, 0.9)',
+                            }
                         : undefined
                     }
                   />

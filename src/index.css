@@ -188,17 +188,25 @@
   }
 }
 
-/* Dock flottant Liquid Glass */
+/* Dock flottant Liquid Glass teinté par la couleur principale du thème */
 .zemoap-dock {
-  background: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--brand-primary) 86%, transparent) 0%,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--brand-primary) 86%, #0f172a) 84%,
+      transparent
+    )
+    100%
+  );
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.07),
-    0 16px 38px -10px rgba(15, 23, 42, 0.22),
-    0 4px 12px -4px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 16px 38px -10px color-mix(in srgb, var(--brand-primary) 42%, rgba(15, 23, 42, 0.34)),
+    0 4px 12px -4px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
   border-radius: 24px;
 }
 
