@@ -140,9 +140,9 @@ export function LayoutShell({
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200 w-64 select-none">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200/80 w-64 select-none">
       {/* Logo & Nom Entreprise */}
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+      <div className="px-5 py-5 border-b border-slate-100 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => {
@@ -155,7 +155,7 @@ export function LayoutShell({
             <img
               src={profile.logoDataUrl}
               alt={profile.storeName}
-              className="w-10 h-10 rounded-xl object-contain border border-slate-200 bg-white p-0.5 shrink-0 transition-transform duration-150 group-hover:scale-105"
+              className="w-10 h-10 rounded-xl object-contain border border-slate-200/80 bg-white p-0.5 shrink-0 transition-transform duration-150 group-hover:scale-105"
             />
           ) : (
             <div
@@ -169,7 +169,7 @@ export function LayoutShell({
             <div className="text-sm font-bold text-slate-900 truncate tracking-tight">
               {profile?.storeName || 'ZEMOAP'}
             </div>
-            <div className="text-[11px] font-light text-slate-500 truncate">
+            <div className="text-[11px] font-normal text-slate-500 truncate">
               Gestion & Rentabilité
             </div>
           </div>
@@ -178,7 +178,7 @@ export function LayoutShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+          className="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
           aria-label="Fermer le menu"
         >
           <X className="w-5 h-5" />
@@ -186,9 +186,9 @@ export function LayoutShell({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <nav className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6">
         {navGroups.map((group) => (
-          <div key={group.title} className="space-y-1">
+          <div key={group.title} className="space-y-1.5">
             <div className="px-3 text-[10px] font-semibold tracking-wider text-slate-400">
               {group.title}
             </div>
@@ -231,16 +231,16 @@ export function LayoutShell({
       </nav>
 
       {/* Bloc résumé & Annulation rapide en bas */}
-      <div className="p-3 border-t border-slate-100 space-y-2.5">
+      <div className="p-4 border-t border-slate-100 space-y-3">
         <button
           type="button"
           onClick={() => {
             onNavigate('cashflows');
             setMobileOpen(false);
           }}
-          className="w-full text-left rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1 cursor-pointer zemoap-card-interactive"
+          className="w-full text-left rounded-xl bg-slate-50/80 border border-slate-200/80 p-3.5 space-y-1 cursor-pointer zemoap-card-interactive"
         >
-          <div className="text-[11px] font-light text-slate-500">Point Total en Caisse</div>
+          <div className="text-[11px] font-normal text-slate-500">Point Total en Caisse</div>
           <div
             className={`text-base font-extrabold font-mono-num ${
               summary.cashBalance >= 0 ? 'text-slate-900' : 'text-rose-600'
@@ -262,7 +262,7 @@ export function LayoutShell({
               ? `Annuler : ${actionHistory[0].label}`
               : 'Aucune action récente à annuler'
           }
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer zemoap-btn-secondary"
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-slate-200/80 text-xs font-medium text-slate-700 bg-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer zemoap-btn-secondary"
         >
           <span className="inline-flex items-center gap-1.5 truncate">
             <Undo2 className="w-3.5 h-3.5 shrink-0" />
@@ -292,12 +292,12 @@ export function LayoutShell({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/75 px-5 sm:px-7 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+              className="lg:hidden p-2.5 rounded-xl border border-slate-200/80 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
               aria-label="Ouvrir le menu"
             >
               <Menu className="w-4 h-4" />
@@ -306,7 +306,7 @@ export function LayoutShell({
               <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate tracking-tight">
                 {VIEW_TITLES[activeView]}
               </h1>
-              <p className="text-xs font-light text-slate-500 capitalize truncate">
+              <p className="text-xs font-normal text-slate-500 capitalize truncate">
                 {formatTodayLongFR()}
               </p>
             </div>
@@ -477,15 +477,17 @@ export function LayoutShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 px-5 py-6 sm:px-7 sm:py-7 lg:px-8 lg:py-8 max-w-[1440px] w-full mx-auto">
+          {children}
+        </main>
       </div>
 
       {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm">
+        <div className="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 sm:max-w-sm">
           {toasts.map((t) => (
             <div
               key={t.id}
-              className={`px-4 py-2.5 rounded-xl border text-xs font-medium shadow-md bg-white ${
+              className={`px-4 py-3 rounded-xl border text-xs font-medium shadow-md bg-white ${
                 t.tone === 'error'
                   ? 'border-rose-200 text-rose-700'
                   : t.tone === 'info'

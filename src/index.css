@@ -4,12 +4,12 @@
   --brand-primary: #059669;
   --brand-primary-soft: rgba(5, 150, 105, 0.10);
   --brand-primary-ring: rgba(5, 150, 105, 0.25);
-  --brand-primary-tint: color-mix(in srgb, var(--brand-primary) 7%, #ffffff);
-  --brand-primary-tint-strong: color-mix(in srgb, var(--brand-primary) 14%, #ffffff);
-  --brand-primary-border: color-mix(in srgb, var(--brand-primary) 38%, #cbd5e1);
-  --brand-primary-shadow: color-mix(in srgb, var(--brand-primary) 26%, rgba(15, 23, 42, 0.14));
+  --brand-primary-tint: color-mix(in srgb, var(--brand-primary) 5%, #ffffff);
+  --brand-primary-tint-strong: color-mix(in srgb, var(--brand-primary) 11%, #ffffff);
+  --brand-primary-border: color-mix(in srgb, var(--brand-primary) 34%, #cbd5e1);
+  --brand-primary-shadow: color-mix(in srgb, var(--brand-primary) 22%, rgba(15, 23, 42, 0.12));
   --brand-secondary: #0f172a;
-  --brand-secondary-soft: rgba(15, 23, 42, 0.08);
+  --brand-secondary-soft: rgba(15, 23, 42, 0.06);
   --chart-1: #059669;
   --chart-2: #0284c7;
   --chart-3: #d97706;
@@ -22,6 +22,7 @@
     font-weight: 400;
     color: #0f172a;
     background-color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -33,13 +34,21 @@
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;
     font-variant-numeric: tabular-nums;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Effets de survol fluides avec changement de couleur / nuance (<= 200ms) */
+/* Effets de survol fluides et épurés (<= 200ms) */
 .zemoap-card-hover {
   transition:
     transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -50,9 +59,9 @@
 
 .zemoap-card-hover:hover {
   transform: translateY(-2px);
-  background-color: color-mix(in srgb, var(--brand-primary) 2.5%, #ffffff);
-  border-color: color-mix(in srgb, var(--brand-primary) 24%, #cbd5e1);
-  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.15);
+  background-color: #ffffff;
+  border-color: color-mix(in srgb, var(--brand-primary) 26%, #e2e8f0);
+  box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.14);
 }
 
 .zemoap-card-interactive {
@@ -67,7 +76,7 @@
   transform: translateY(-3px);
   background-color: var(--brand-primary-tint);
   border-color: var(--brand-primary-border);
-  box-shadow: 0 14px 28px -12px var(--brand-primary-shadow);
+  box-shadow: 0 14px 28px -14px var(--brand-primary-shadow);
 }
 
 .zemoap-card-interactive:active {
@@ -101,7 +110,7 @@
 
 .zemoap-btn-hover:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 8px 16px -8px rgba(15, 23, 42, 0.18);
 }
 
 .zemoap-btn-hover:active:not(:disabled) {
@@ -117,13 +126,13 @@
 
 .zemoap-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(0.9);
-  box-shadow: 0 8px 18px -6px var(--brand-primary-shadow);
+  filter: brightness(0.92);
+  box-shadow: 0 10px 20px -8px var(--brand-primary-shadow);
 }
 
 .zemoap-btn-primary:active:not(:disabled) {
   transform: translateY(0);
-  filter: brightness(0.84);
+  filter: brightness(0.86);
 }
 
 .zemoap-btn-secondary {

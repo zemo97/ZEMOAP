@@ -363,57 +363,44 @@ export function ProductMovementsView({
   const previewMargin = isSaleType ? previewNetCA - previewCOGS - exitFreeDelivNum : -previewCOGS;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Période personnalisable */}
       <PeriodFilterBar />
 
-      {/* Note distinction Flux Produit vs Flux Argent */}
-      <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center gap-2.5 text-xs text-slate-600 zemoap-card-hover">
-        <Package className="w-4 h-4 text-slate-500 shrink-0" />
-        <span>
-          <strong className="font-semibold text-slate-800">
-            Flux physiques de produits (Entrées & Sorties) :
-          </strong>{' '}
-          suivez au même endroit les réceptions de lots (+ stock) et les ventes, remises ou pertes
-          (− stock). Les dépenses externes d’argent se gèrent dans{' '}
-          <strong>Entrées & Sorties d’argent</strong>.
-        </span>
-      </div>
-
       {/* Statistiques de la période */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
-          <div className="text-xs font-medium text-slate-500">Entrées de produits</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs font-medium text-slate-500">Entrées produits</div>
           <div className="text-xl font-extrabold font-mono-num text-emerald-700 mt-1">
             +{stats.entriesQty} u
           </div>
-          <div className="text-[11px] font-light text-slate-400 mt-0.5 font-mono-num">
+          <div className="text-[11px] font-normal text-slate-400 mt-0.5 font-mono-num">
             Valorisation {formatFCFA(stats.entriesLanded)}
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
-          <div className="text-xs font-medium text-slate-500">Sorties / Ventes produits</div>
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs font-medium text-slate-500">Sorties / Ventes</div>
           <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
             −{stats.exitsTotalQty} u
           </div>
-          <div className="text-[11px] font-light text-slate-400 mt-0.5 font-mono-num">
+          <div className="text-[11px] font-normal text-slate-400 mt-0.5 font-mono-num">
             {stats.soldQty} vendues · {stats.lossQty} perte(s)/don(s)
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
           <div className="text-xs font-medium text-slate-500">CA Net & Remises</div>
           <div className="text-xl font-extrabold font-mono-num text-slate-900 mt-1">
             {formatFCFA(stats.netRevenue)}
           </div>
-          <div className="text-[11px] font-light text-amber-700 mt-0.5 font-mono-num">
+          <div className="text-[11px] font-normal text-amber-700 mt-0.5 font-mono-num">
             Remises : {formatFCFA(stats.discounts)}
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
-          <div className="text-xs font-medium text-slate-500">Marge Brute & Solde Stock</div>
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs font-medium text-slate-500">Marge Brute</div>
           <div
             className={`text-xl font-extrabold font-mono-num mt-1 ${
               stats.grossMargin >= 0 ? 'text-emerald-700' : 'text-rose-600'
@@ -421,17 +408,17 @@ export function ProductMovementsView({
           >
             {formatFCFA(stats.grossMargin)}
           </div>
-          <div className="text-[11px] font-light text-slate-500 mt-0.5 font-mono-num">
-            Variation nette période : {stats.netUnitDelta >= 0 ? '+' : ''}
+          <div className="text-[11px] font-normal text-slate-500 mt-0.5 font-mono-num">
+            Variation nette : {stats.netUnitDelta >= 0 ? '+' : ''}
             {stats.netUnitDelta} u
           </div>
         </div>
       </div>
 
       {/* Barre d'onglets, filtres & actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 zemoap-card-hover">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3.5 zemoap-card-hover">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
             {(
               [
                 { key: 'ALL', label: `Tout (${unifiedRows.length})` },
@@ -443,7 +430,7 @@ export function ProductMovementsView({
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
                   tab === t.key
                     ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
                     : 'text-slate-600'
@@ -458,7 +445,7 @@ export function ProductMovementsView({
             value={productFilter}
             onChange={(e) => setProductFilter(e.target.value)}
             aria-label="Filtrer par produit"
-            className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
           >
             <option value="ALL">Tous produits</option>
             {products.map((p) => (
@@ -473,7 +460,7 @@ export function ProductMovementsView({
               value={originFilter}
               onChange={(e) => setOriginFilter(e.target.value)}
               aria-label="Filtrer par provenance"
-              className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+              className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
             >
               <option value="ALL">Toutes provenances</option>
               {ORIGINS.map((o) => (
@@ -490,7 +477,7 @@ export function ProductMovementsView({
                 value={exitTypeFilter}
                 onChange={(e) => setExitTypeFilter(e.target.value)}
                 aria-label="Filtrer par type de sortie"
-                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
               >
                 <option value="ALL">Tous types de sortie</option>
                 {(Object.keys(EXIT_TYPE_META) as ExitType[]).map((k) => (
@@ -504,7 +491,7 @@ export function ProductMovementsView({
                 value={channelFilter}
                 onChange={(e) => setChannelFilter(e.target.value)}
                 aria-label="Filtrer par canal"
-                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+                className="px-3 py-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
               >
                 <option value="ALL">Tous canaux</option>
                 {SALES_CHANNELS.map((c) => (
@@ -517,12 +504,12 @@ export function ProductMovementsView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={openCreateEntry}
             disabled={products.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-800 text-xs font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-800 text-xs font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-secondary"
           >
             <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600" />
             Nouvelle entrée produit
@@ -531,7 +518,7 @@ export function ProductMovementsView({
             type="button"
             onClick={openCreateExit}
             disabled={products.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
             <Plus className="w-4 h-4" />
@@ -542,7 +529,7 @@ export function ProductMovementsView({
 
       {/* Tableau unifié (Tout) */}
       {tab === 'ALL' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
           {unifiedRows.length === 0 ? (
             <div className="p-10 text-center text-xs font-light text-slate-500">
               Aucun mouvement de produit sur cette période.
@@ -696,7 +683,7 @@ export function ProductMovementsView({
 
       {/* Vue détaillée Entrées */}
       {tab === 'ENTRY' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
           {visibleEntries.length === 0 ? (
             <div className="p-10 text-center text-xs font-light text-slate-500">
               Aucune entrée de produit sur cette période.
@@ -777,7 +764,7 @@ export function ProductMovementsView({
 
       {/* Vue détaillée Sorties */}
       {tab === 'EXIT' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
           {visibleExits.length === 0 ? (
             <div className="p-10 text-center text-xs font-light text-slate-500">
               Aucune sortie de produit sur cette période.
@@ -875,10 +862,10 @@ export function ProductMovementsView({
 
       {/* Modal Entrée de produit */}
       {entryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
           <form
             onSubmit={handleSubmitEntry}
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -962,7 +949,7 @@ export function ProductMovementsView({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Qté reçue</label>
                 <input
@@ -1070,18 +1057,18 @@ export function ProductMovementsView({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setEntryModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
                 style={{ backgroundColor: 'var(--brand-primary)' }}
               >
                 {saving
@@ -1097,10 +1084,10 @@ export function ProductMovementsView({
 
       {/* Modal Sortie / Vente de produit */}
       {exitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
           <form
             onSubmit={handleSubmitExit}
-            className="w-full max-w-xl bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[92vh] overflow-y-auto"
+            className="w-full max-w-xl bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -1303,18 +1290,18 @@ export function ProductMovementsView({
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setExitModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
                 style={{ backgroundColor: 'var(--brand-primary)' }}
               >
                 {saving

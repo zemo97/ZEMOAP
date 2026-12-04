@@ -176,73 +176,75 @@ export function DashboardView({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Barre de sélection de période personnalisable */}
       <PeriodFilterBar />
 
       {/* Actions rapides au clic + alertes transit */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {arrivedCount > 0 && (
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        {arrivedCount > 0 ? (
+          <div>
             <button
               type="button"
               onClick={() => onNavigate('transit')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 cursor-pointer whitespace-nowrap zemoap-btn-hover"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 cursor-pointer whitespace-nowrap zemoap-btn-hover"
             >
               <Truck className="w-3.5 h-3.5" />
-              {arrivedCount} commande(s) arrivée(s) à transférer
+              {arrivedCount} commande(s) arrivée(s)
             </button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="hidden lg:block" />
+        )}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-2">
           <button
             type="button"
             onClick={() => onQuickMovement('entry')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
           >
-            <Package className="w-3.5 h-3.5" />
+            <Package className="w-3.5 h-3.5 shrink-0" />
             Entrée produit
           </button>
           <button
             type="button"
             onClick={() => onNavigate('cashflows')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
           >
-            <Wallet className="w-3.5 h-3.5" />
-            Mouvement argent
+            <Wallet className="w-3.5 h-3.5 shrink-0" />
+            Caisse
           </button>
           <button
             type="button"
             onClick={() => onNavigate('ads')}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
           >
-            <Megaphone className="w-3.5 h-3.5" />
+            <Megaphone className="w-3.5 h-3.5 shrink-0" />
             Pub Ads
           </button>
           <button
             type="button"
             onClick={handleQuickPdf}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200/80 bg-white text-slate-700 text-xs font-medium cursor-pointer whitespace-nowrap zemoap-btn-secondary"
           >
-            <FileDown className="w-3.5 h-3.5" />
+            <FileDown className="w-3.5 h-3.5 shrink-0" />
             Export PDF
           </button>
           <button
             type="button"
             onClick={() => onQuickMovement('exit')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-primary"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs font-semibold cursor-pointer whitespace-nowrap zemoap-btn-primary"
             style={{ backgroundColor: 'var(--brand-primary)' }}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 shrink-0" />
             Nouvelle vente
           </button>
         </div>
       </div>
 
-      {/* Zone 1 : Grille de 10 Cartes KPI avec effets de survol */}
+      {/* Zone 1 : Grille de 10 Cartes KPI aérée */}
       <section aria-label="Indicateurs clés de performance">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {kpiCards.map((card) => (
             <div
               key={card.label}
@@ -255,7 +257,7 @@ export function DashboardView({
                   card.onClick();
                 }
               }}
-              className={`group bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-2.5 ${
+              className={`group bg-white border border-slate-200/80 rounded-xl p-5 flex flex-col justify-between gap-3 ${
                 card.onClick ? 'cursor-pointer zemoap-card-interactive' : 'zemoap-card-hover'
               }`}
             >
@@ -278,8 +280,8 @@ export function DashboardView({
                 >
                   {card.value}
                 </div>
-                <div className="flex items-center justify-between gap-1 mt-1">
-                  <span className="text-[11px] font-light text-slate-400 group-hover:text-slate-600 transition-colors truncate">
+                <div className="flex items-center justify-between gap-1 mt-1.5">
+                  <span className="text-[11px] font-normal text-slate-400 group-hover:text-slate-600 transition-colors truncate">
                     {card.sub}
                   </span>
                   {card.onClick && (
@@ -293,7 +295,7 @@ export function DashboardView({
       </section>
 
       {/* Zone 2 & Zone 3 : Graphique principal + Modules latéraux droits */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div className="xl:col-span-8">
           <EvolutionChart
             buckets={monthlyBuckets}
@@ -325,11 +327,11 @@ export function DashboardView({
       </section>
 
       {/* Aperçu rapide : Catalogue & Dernières Sorties Produits */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 zemoap-card-hover">
-          <div className="flex items-center justify-between gap-2 mb-3">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+          <div className="flex items-center justify-between gap-2 mb-4">
             <h2 className="text-sm font-bold text-slate-900">
-              Rentabilité rapide par produit
+              Rentabilité par produit
             </h2>
             <button
               type="button"
@@ -391,9 +393,9 @@ export function DashboardView({
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 zemoap-card-hover">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <h2 className="text-sm font-bold text-slate-900">Dernières sorties de produits</h2>
+        <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 zemoap-card-hover">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-sm font-bold text-slate-900">Dernières sorties</h2>
             <button
               type="button"
               onClick={() => onNavigate('movements')}

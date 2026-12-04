@@ -142,54 +142,56 @@ export function StockView({ onInspectProduct }: StockViewProps) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PeriodFilterBar />
 
       {/* En-tête filtres & ajout */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 zemoap-card-hover">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1">
-          <div className="relative min-w-[200px] flex-1 max-w-xs">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3.5 zemoap-card-hover">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Référence, nom ou catégorie..."
-              className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-slate-400"
+              className="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl focus:outline-none focus:bg-white focus:border-slate-400"
             />
           </div>
 
-          <select
-            value={originFilter}
-            onChange={(e) => setOriginFilter(e.target.value)}
-            aria-label="Filtrer par provenance"
-            className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
-          >
-            <option value="ALL">Toutes provenances</option>
-            {ORIGINS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-2 sm:flex gap-2.5">
+            <select
+              value={originFilter}
+              onChange={(e) => setOriginFilter(e.target.value)}
+              aria-label="Filtrer par provenance"
+              className="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            >
+              <option value="ALL">Toutes provenances</option>
+              {ORIGINS.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filtrer par statut stock"
-            className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
-          >
-            <option value="ALL">Tous statuts</option>
-            <option value="En stock">En stock</option>
-            <option value="Stock faible">Stock faible</option>
-            <option value="Rupture">Rupture</option>
-          </select>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filtrer par statut stock"
+              className="px-3 py-2.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+            >
+              <option value="ALL">Tous statuts</option>
+              <option value="En stock">En stock</option>
+              <option value="Stock faible">Stock faible</option>
+              <option value="Rupture">Rupture</option>
+            </select>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
+          className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Plus className="w-4 h-4" />
@@ -198,25 +200,25 @@ export function StockView({ onInspectProduct }: StockViewProps) {
       </div>
 
       {/* Résumé Stock & Marges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 zemoap-card-hover">
-          <div className="text-xs text-slate-500">Produits affichés · Stock disponible</div>
-          <div className="text-base font-bold font-mono-num text-slate-900 mt-0.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs text-slate-500">Stock disponible</div>
+          <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
             {filtered.length} articles · {totals.units} u
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 zemoap-card-hover">
-          <div className="text-xs text-slate-500">Valeur actuelle du stock rendu</div>
-          <div className="text-base font-bold font-mono-num text-slate-900 mt-0.5">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs text-slate-500">Valeur stock rendu</div>
+          <div className="text-lg font-bold font-mono-num text-slate-900 mt-1">
             {formatFCFA(totals.stockValue)}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 zemoap-card-hover">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
           <div className="text-xs text-slate-500">
-            Marge générée sur la période ({totals.periodSold} u vendues)
+            Marge période ({totals.periodSold} u vendues)
           </div>
           <div
-            className={`text-base font-bold font-mono-num mt-0.5 ${
+            className={`text-lg font-bold font-mono-num mt-1 ${
               totals.periodMargin >= 0 ? 'text-emerald-700' : 'text-rose-600'
             }`}
           >
@@ -226,9 +228,9 @@ export function StockView({ onInspectProduct }: StockViewProps) {
       </div>
 
       {/* Tableau catalogue complet */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span>Cliquez sur la ligne d’un produit pour ouvrir sa fiche détaillée et son historique.</span>
+      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Cliquez sur une ligne pour consulter la fiche produit.</span>
         </div>
 
         {filtered.length === 0 ? (
@@ -382,10 +384,10 @@ export function StockView({ onInspectProduct }: StockViewProps) {
 
       {/* Modal Création / Édition Produit */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

@@ -66,14 +66,14 @@ export function EvolutionChart({
   const hovered = hoverIdx !== null ? buckets[hoverIdx] : null;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between h-full zemoap-card-hover">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div className="bg-white border border-slate-200/80 rounded-xl p-5 sm:p-6 flex flex-col justify-between h-full zemoap-card-hover">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-base font-bold text-slate-900">
-            Évolution mensuelle & annuelle ({targetYear})
+            Évolution ({targetYear})
           </h2>
-          <p className="text-xs font-light text-slate-500 mt-0.5">
-            Survolez un mois ou cliquez pour filtrer · Ventes, Bénéfice Net et Sorties d’argent
+          <p className="text-xs font-normal text-slate-500 mt-0.5">
+            Ventes, Bénéfice Net et Sorties d’argent
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export function EvolutionChart({
             value={targetYear}
             onChange={(e) => onChangeYear(Number(e.target.value))}
             aria-label="Année du graphique"
-            className="px-2.5 py-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)] hover:text-slate-900"
+            className="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200/80 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)] hover:text-slate-900"
           >
             {availableYears.map((yr) => (
               <option key={yr} value={yr}>
@@ -91,7 +91,7 @@ export function EvolutionChart({
             ))}
           </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
             {(
               [
                 { key: 'all', label: 'Vue globale' },

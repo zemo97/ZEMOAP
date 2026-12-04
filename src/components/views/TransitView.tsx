@@ -136,27 +136,27 @@ export function TransitView() {
     (Number(form.quantity) || 0) > 0 ? previewTotal / (Number(form.quantity) || 1) : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PeriodFilterBar />
 
       {/* KPIs Transit */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
           <div className="text-xs text-slate-500">Valeur totale en transit</div>
           <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
             {formatFCFA(summary.inTransitValue)}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">Achats + frais cargo prévus</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
-          <div className="text-xs text-slate-500">Unités en cours d’acheminement</div>
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs text-slate-500">Unités en acheminement</div>
           <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
             {summary.inTransitUnits} u
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Non encore ajoutées au stock dispo</div>
+          <div className="text-[11px] text-slate-400 mt-0.5">En attente de réception</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
-          <div className="text-xs text-slate-500">Arrivages prêts à transférer</div>
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
+          <div className="text-xs text-slate-500">Arrivages prêts</div>
           <div
             className={`text-xl font-bold font-mono-num mt-1 ${
               arrivedCount > 0 ? 'text-amber-700' : 'text-slate-900'
@@ -164,15 +164,13 @@ export function TransitView() {
           >
             {arrivedCount} lot(s)
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            Date prévue atteinte ou dépassée
-          </div>
+          <div className="text-[11px] text-slate-400 mt-0.5">Prêts pour transfert stock</div>
         </div>
       </div>
 
       {/* Barre d'actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 zemoap-card-hover">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3.5 zemoap-card-hover">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
           {(
             [
               { key: 'ACTIVE', label: 'En cours & Arrivées' },
@@ -184,7 +182,7 @@ export function TransitView() {
               key={t.key}
               type="button"
               onClick={() => setStatusFilter(t.key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap zemoap-tab-btn ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer whitespace-nowrap zemoap-tab-btn ${
                 statusFilter === t.key
                   ? 'is-active bg-white text-slate-900 shadow-xs font-semibold'
                   : 'text-slate-600'
@@ -199,7 +197,7 @@ export function TransitView() {
           type="button"
           onClick={openCreate}
           disabled={products.length === 0}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-50 whitespace-nowrap zemoap-btn-primary"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Plus className="w-4 h-4" />
@@ -208,14 +206,13 @@ export function TransitView() {
       </div>
 
       {products.length === 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800">
-          Créez d’abord au moins un produit dans <strong>Stock & Produits</strong> avant
-          d’enregistrer une commande en transit.
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-5 text-xs text-amber-800">
+          Créez d’abord un produit dans <strong>Stock & Produits</strong>.
         </div>
       )}
 
       {/* Tableau Commandes */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
         {sortedTransit.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Aucune commande dans cette vue.
@@ -337,10 +334,10 @@ export function TransitView() {
 
       {/* Modal Commande en Transit */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/45">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">

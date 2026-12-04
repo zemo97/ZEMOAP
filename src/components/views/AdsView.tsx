@@ -113,38 +113,38 @@ export function AdsView() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PeriodFilterBar />
 
       {/* Cartes par plateforme */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
           <div className="text-xs text-slate-500">Total Publicité Ads</div>
-          <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
+          <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
             {formatFCFA(totalSpent)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-1">
             Déduit du Bénéfice Net Réel
           </div>
         </div>
         {byPlatform.slice(0, 3).map(([plat, amt]) => (
-          <div key={plat} className="bg-white border border-slate-200 rounded-xl p-4 zemoap-card-hover">
+          <div key={plat} className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 zemoap-card-hover">
             <div className="text-xs text-slate-500">{plat}</div>
-            <div className="text-xl font-bold font-mono-num text-slate-900 mt-1">
+            <div className="text-xl font-bold font-mono-num text-slate-900 mt-1.5">
               {formatFCFA(amt)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Sur la période</div>
+            <div className="text-[11px] text-slate-400 mt-1">Sur la période</div>
           </div>
         ))}
       </div>
 
       {/* Barre d'actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 zemoap-card-hover">
         <select
           value={platformFilter}
           onChange={(e) => setPlatformFilter(e.target.value)}
           aria-label="Filtrer par plateforme publicitaire"
-          className="px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
+          className="w-full sm:w-auto px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 cursor-pointer transition-colors hover:bg-[var(--brand-primary-tint)] hover:border-[var(--brand-primary-border)]"
         >
           <option value="ALL">Toutes les plateformes</option>
           {AD_PLATFORMS.map((p) => (
@@ -157,7 +157,7 @@ export function AdsView() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer whitespace-nowrap zemoap-btn-primary"
           style={{ backgroundColor: 'var(--brand-primary)' }}
         >
           <Plus className="w-4 h-4" />
@@ -166,7 +166,7 @@ export function AdsView() {
       </div>
 
       {/* Tableau Pub Ads */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden zemoap-card-hover">
+      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden zemoap-card-hover">
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-xs text-slate-500">
             Aucune dépense publicitaire enregistrée.
@@ -241,10 +241,10 @@ export function AdsView() {
 
       {/* Modal Dépense Pub */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-slate-900/50 backdrop-blur-[2px]">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-7 space-y-5 max-h-[90vh] overflow-y-auto shadow-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h2 className="text-base font-bold text-slate-900">
@@ -362,18 +362,18 @@ export function AdsView() {
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer disabled:opacity-60 zemoap-btn-primary"
                 style={{ backgroundColor: 'var(--brand-primary)' }}
               >
                 {saving ? 'Enregistrement...' : editingId ? 'Mettre à jour' : 'Enregistrer'}
