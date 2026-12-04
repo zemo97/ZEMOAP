@@ -459,64 +459,73 @@ export function LayoutShell({
         {children}
       </main>
 
-      {/* Dock flottant Liquid Glass minimaliste (4 rubriques essentielles) */}
+      {/* Dock flottant Liquid Glass minimaliste (4 rubriques avec icône + titre) */}
       <div className="fixed bottom-4 sm:bottom-6 left-4 right-4 z-40 flex justify-center pointer-events-none zemoap-dock-wrap">
         <nav
           aria-label="Navigation principale"
-          className="zemoap-dock pointer-events-auto max-w-full overflow-x-auto sm:overflow-visible zemoap-no-scrollbar px-4 py-2.5 sm:px-5 sm:py-2.5"
+          className="zemoap-dock pointer-events-auto max-w-full overflow-x-auto sm:overflow-visible zemoap-no-scrollbar px-2 py-1.5 sm:px-3.5 sm:py-2"
         >
-          <div className="flex items-center justify-center gap-3 sm:gap-4 w-max">
+          <div className="flex items-center justify-center gap-0.5 sm:gap-2 w-max">
             {dockItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.isActive;
               return (
-                <div key={item.id} className="relative group flex flex-col items-center shrink-0">
-                  {/* Info-bulle desktop au survol */}
-                  <span
-                    role="tooltip"
-                    className="hidden sm:block pointer-events-none absolute bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-slate-900/90 backdrop-blur-md text-white text-[11px] font-medium whitespace-nowrap shadow-lg border border-white/15 opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150"
-                  >
-                    {item.label}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
-                    aria-label={item.label}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`zemoap-dock-item relative w-11 h-11 rounded-2xl flex items-center justify-center cursor-pointer active:scale-95 ${
-                      isActive
-                        ? 'text-white shadow-md'
-                        : 'bg-slate-900/[0.04] text-slate-700 hover:bg-white/90 hover:text-[var(--brand-primary)] hover:shadow-sm'
-                    }`}
-                    style={
-                      isActive
-                        ? {
-                            backgroundColor: 'var(--brand-primary)',
-                            boxShadow: '0 6px 16px -4px var(--brand-primary-shadow)',
-                          }
-                        : undefined
-                    }
-                  >
-                    <Icon className="w-5 h-5 shrink-0" />
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`zemoap-dock-item group relative flex flex-col items-center justify-center gap-1 px-2.5 py-2 sm:px-4 sm:py-2 rounded-2xl cursor-pointer active:scale-95 shrink-0 min-h-[48px] ${
+                    isActive
+                      ? 'text-slate-950'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  }`}
+                  style={
+                    isActive
+                      ? {
+                          backgroundColor:
+                            'color-mix(in srgb, var(--brand-primary) 13%, rgba(255, 255, 255, 0.78))',
+                          boxShadow:
+                            'inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px -4px var(--brand-primary-shadow)',
+                          border:
+                            '1px solid color-mix(in srgb, var(--brand-primary) 26%, rgba(255, 255, 255, 0.55))',
+                        }
+                      : {
+                          border: '1px solid transparent',
+                        }
+                  }
+                >
+                  <span className="relative inline-flex items-center justify-center">
+                    <span
+                      className="inline-flex items-center justify-center transition-transform duration-150 sm:group-hover:-translate-y-0.5 sm:group-hover:scale-110"
+                      style={isActive ? { color: 'var(--brand-primary)' } : undefined}
+                    >
+                      <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0" />
+                    </span>
                     {item.badge !== undefined && (
                       <span
-                        className={`absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full text-[10px] font-bold font-mono-num flex items-center justify-center shadow-xs ${
-                          isActive
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-amber-500 text-white'
+                        className={`absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold font-mono-num flex items-center justify-center shadow-xs ${
+                          isActive ? 'bg-slate-900 text-white' : 'bg-amber-500 text-white'
                         }`}
                       >
                         {item.badge}
                       </span>
                     )}
-                  </button>
+                  </span>
 
-                  {/* Point lumineux sous l'icône active */}
+                  <span
+                    className={`text-[11px] sm:text-[12px] font-medium whitespace-nowrap leading-none tracking-[-0.01em] ${
+                      isActive ? 'text-slate-950' : 'text-slate-600 group-hover:text-slate-900'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+
+                  {/* Point lumineux discret sous le titre actif */}
                   <span
                     aria-hidden="true"
-                    className={`mt-1 h-1.5 rounded-full transition-all duration-200 ${
-                      isActive ? 'w-1.5 opacity-100' : 'w-0 opacity-0'
+                    className={`h-1 rounded-full transition-all duration-200 ${
+                      isActive ? 'w-3 opacity-100' : 'w-0 opacity-0'
                     }`}
                     style={
                       isActive
@@ -527,7 +536,7 @@ export function LayoutShell({
                         : undefined
                     }
                   />
-                </div>
+                </button>
               );
             })}
           </div>

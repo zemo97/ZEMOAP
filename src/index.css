@@ -213,7 +213,7 @@
 
 @media (hover: hover) {
   .zemoap-dock-item:hover {
-    transform: translateY(-4px) scale(1.18);
+    transform: translateY(-3px) scale(1.04);
   }
 }
 
@@ -246,8 +246,8 @@
   }
 
   .zemoap-dock-wrap {
-    left: 24px !important;
-    right: 24px !important;
+    left: 16px !important;
+    right: 16px !important;
   }
 
   .zemoap-modal-backdrop {
